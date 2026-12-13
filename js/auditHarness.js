@@ -287,7 +287,7 @@
           }
           ${
             s3d
-              ? `<span>WebGL2 Calls / Tris / Geoms:</span><strong>${s3d.drawCalls} calls · ${s3d.triangles.toLocaleString()} tris · ${s3d.geometries} geoms (${s3d.tier})</strong>
+              ? `<span>WebGL2 Calls / Tris / Geoms / Tex:</span><strong>${s3d.drawCalls} calls · ${s3d.triangles.toLocaleString()} tris · ${s3d.geometries} geoms · ${s3d.textures || 0} tex (${s3d.tier})</strong>
                  <span>Unit LOD Split (LOD0 / LOD1):</span><strong>${s3d.lod0Units || 0} / ${s3d.lod1Units || 0}</strong>`
               : ''
           }

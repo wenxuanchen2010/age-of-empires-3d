@@ -16,23 +16,28 @@
 import * as THREE from '../vendor/three.module.min.js';
 import { mergeGeometries } from '../vendor/BufferGeometryUtils.js';
 import { GLTFLoader } from '../vendor/GLTFLoader.js';
+import { getEntityTexturePack } from './textures3d.js';
 
-// Material presets: [roughness, metalness, emissiveBoost]
-const MAT_STONE   = [0.86, 0.04, 0.0];
-const MAT_MARBLE  = [0.56, 0.08, 0.0];
-const MAT_WOOD    = [0.84, 0.03, 0.0];
-const MAT_THATCH  = [0.92, 0.00, 0.0];
-const MAT_CLOTH   = [0.78, 0.04, 0.0];
-const MAT_SKIN    = [0.72, 0.02, 0.0];
-const MAT_LEATHER = [0.68, 0.06, 0.0];
-const MAT_STEEL   = [0.28, 0.86, 0.0];
-const MAT_BRONZE  = [0.32, 0.78, 0.0];
-const MAT_GOLD    = [0.22, 0.92, 0.08];
-const MAT_IVORY   = [0.46, 0.06, 0.0];
-const MAT_GLOW    = [0.35, 0.05, 0.85];
-const MAT_FIRE    = [0.30, 0.00, 1.35];
-const MAT_MAGIC   = [0.22, 0.15, 1.25];
-const MAT_MUMMY   = [0.40, 0.05, 0.95];
+// Material presets: [roughness, metalness, emissiveBoost, texId (0..7)]
+// texId: 0=Ashlar Stone, 1=Oak Timber, 2=Golden Thatch, 3=Roof Shingles,
+//        4=Classical Marble, 5=Woven Linen, 6=Hammered Metal, 7=Mineral Rock
+const MAT_STONE   = [0.86, 0.04, 0.0, 0];
+const MAT_MARBLE  = [0.56, 0.08, 0.0, 4];
+const MAT_WOOD    = [0.84, 0.03, 0.0, 1];
+const MAT_THATCH  = [0.92, 0.00, 0.0, 2];
+const MAT_ROOF    = [0.68, 0.06, 0.0, 3];
+const MAT_CLOTH   = [0.78, 0.04, 0.0, 5];
+const MAT_SKIN    = [0.72, 0.02, 0.0, 8]; // 8 = clean skin/smooth (minimal texture grain)
+const MAT_LEATHER = [0.68, 0.06, 0.0, 5];
+const MAT_STEEL   = [0.28, 0.86, 0.0, 6];
+const MAT_BRONZE  = [0.32, 0.78, 0.0, 6];
+const MAT_GOLD    = [0.22, 0.92, 0.08, 6];
+const MAT_IVORY   = [0.46, 0.06, 0.0, 4];
+const MAT_ROCK    = [0.88, 0.04, 0.0, 7];
+const MAT_GLOW    = [0.35, 0.05, 0.85, 8];
+const MAT_FIRE    = [0.30, 0.00, 1.35, 8];
+const MAT_MAGIC   = [0.22, 0.15, 1.25, 8];
+const MAT_MUMMY   = [0.40, 0.05, 0.95, 5];
 
 // Animation channel IDs for GPU vertex shader
 const ANIM_STATIC  = 0;
@@ -63,6 +68,7 @@ function tag(
   const masks = new Float32Array(count);
   const props = new Float32Array(count * 3);
   const anims = new Float32Array(count * 4);
+  const texIds = new Float32Array(count);
 
   let minY = Infinity;
   let maxY = -Infinity;
@@ -75,6 +81,7 @@ function tag(
   const rough = matProps[0];
   const metal = matProps[1];
   const emiss = matProps[2];
+  const texId = matProps.length >= 4 ? matProps[3] : 0;
   const pivX = pivot ? pivot[0] : 0;
   const pivY = pivot ? pivot[1] : 0;
   const pivZ = pivot ? pivot[2] : 0;
@@ -99,11 +106,13 @@ function tag(
     anims[i * 4 + 1] = pivY;
     anims[i * 4 + 2] = pivZ;
     anims[i * 4 + 3] = pivX;
+    texIds[i] = texId;
   }
   nonIdx.setAttribute('color', new THREE.BufferAttribute(colors, 3));
   nonIdx.setAttribute('aTeamMask', new THREE.BufferAttribute(masks, 1));
   nonIdx.setAttribute('aMatProps', new THREE.BufferAttribute(props, 3));
   nonIdx.setAttribute('aAnimData', new THREE.BufferAttribute(anims, 4));
+  nonIdx.setAttribute('aTexId', new THREE.BufferAttribute(texIds, 1));
   if (nonIdx !== geom) geom.dispose();
   return nonIdx;
 }
@@ -115,8 +124,11 @@ function mergeParts(parts) {
   return merged;
 }
 
-export function createTeamMaskedMaterial(sharedUniforms = null) {
+export function createTeamMaskedMaterial(sharedUniforms = null, maxAnisotropy = 4, qualityTier = 'medium') {
   const uTimeObj = sharedUniforms && sharedUniforms.uTime ? sharedUniforms.uTime : { value: 0 };
+  const texPack = getEntityTexturePack(maxAnisotropy);
+  const bumpScale = qualityTier === 'low' ? 0.0 : 0.68;
+
   const mat = new THREE.MeshStandardMaterial({
     vertexColors: true,
     roughness: 0.72,
@@ -127,6 +139,9 @@ export function createTeamMaskedMaterial(sharedUniforms = null) {
 
   mat.onBeforeCompile = (shader) => {
     shader.uniforms.uTime = uTimeObj;
+    shader.uniforms.uEntAlb = { value: texPack.albedoAtlas };
+    shader.uniforms.uEntNrm = { value: texPack.normalAtlas };
+    shader.uniforms.uEntBump = { value: bumpScale };
 
     shader.vertexShader = shader.vertexShader
       .replace(
@@ -137,14 +152,22 @@ export function createTeamMaskedMaterial(sharedUniforms = null) {
         attribute vec3 aMatProps;
         attribute vec4 aAnimData;
         attribute vec4 aAnimState;
+        attribute float aTexId;
         varying vec3 vMatProps;
         varying float vHitFlash;
         varying float vActiveBoost;
-        varying float vDmgDark;`
+        varying float vDmgDark;
+        varying vec3 vObjPos;
+        varying vec3 vObjNorm;
+        varying float vTexId;`
       )
       .replace(
         '#include <begin_vertex>',
         `#include <begin_vertex>
+        // Lock object-space coordinates BEFORE GPU limb/flag/windmill animation so textures NEVER slide!
+        vObjPos = position;
+        vObjNorm = normal;
+        vTexId = aTexId;
         vMatProps = aMatProps;
         vHitFlash = 0.0;
         vActiveBoost = 0.0;
@@ -234,15 +257,81 @@ export function createTeamMaskedMaterial(sharedUniforms = null) {
       .replace(
         '#include <common>',
         `#include <common>
+        uniform sampler2D uEntAlb;
+        uniform sampler2D uEntNrm;
+        uniform float uEntBump;
         varying vec3 vMatProps;
         varying float vHitFlash;
         varying float vActiveBoost;
-        varying float vDmgDark;`
+        varying float vDmgDark;
+        varying vec3 vObjPos;
+        varying vec3 vObjNorm;
+        varying float vTexId;
+
+        vec2 computeBoxUv(vec3 objP, vec3 objN, float tid) {
+          vec3 an = abs(objN);
+          vec2 uv = (an.y > an.x && an.y > an.z) ? objP.xz : (an.x > an.z ? objP.zy : objP.xy);
+          // Scale texture density per medieval material type
+          float freq = (tid < 0.5) ? 0.92 : (tid < 1.5) ? 1.15 : (tid < 3.5) ? 1.35 : (tid < 4.5) ? 0.85 : (tid < 5.5) ? 1.85 : 1.30;
+          return uv * freq;
+        }
+
+        vec4 sampleEntAtlas(sampler2D atlas, vec2 uv, vec2 dux, vec2 duy, float tid) {
+          float idx = floor(clamp(tid, 0.0, 7.0) + 0.5);
+          float col = mod(idx, 4.0);
+          // WebGL CanvasTexture flips Y: canvas row 0 (top) is V in [0.5, 1.0], row 1 (bottom) is V in [0.0, 0.5]
+          float row = 1.0 - floor(idx * 0.25);
+          vec2 local = clamp(fract(uv), 0.008, 0.992);
+          vec2 cellScale = vec2(0.25, 0.5);
+          vec2 atlasUv = (vec2(col, row) + local) * cellScale;
+          return textureGrad(atlas, atlasUv, dux * cellScale, duy * cellScale);
+        }
+
+        vec3 perturbEntNormal(vec3 surfNorm, vec3 mapN, vec2 uv, float scale) {
+          vec3 q0 = dFdx(-vViewPosition.xyz);
+          vec3 q1 = dFdy(-vViewPosition.xyz);
+          vec2 st0 = dFdx(uv);
+          vec2 st1 = dFdy(uv);
+          vec3 N = normalize(surfNorm);
+          vec3 q1perp = cross(q1, N);
+          vec3 q0perp = cross(N, q0);
+          vec3 T = q1perp * st0.x + q0perp * st1.x;
+          vec3 B = q1perp * st0.y + q0perp * st1.y;
+          float det = max(dot(T, T), dot(B, B));
+          float s = (det == 0.0) ? 0.0 : inversesqrt(det);
+          return normalize(N + (T * (mapN.x * scale) + B * (mapN.y * scale)) * s);
+        }`
+      )
+      .replace(
+        '#include <color_fragment>',
+        `#include <color_fragment>
+        float entDetailLum = 1.0;
+        if (vTexId < 7.5 && vMatProps.z < 0.25) {
+          vec2 eUv = computeBoxUv(vObjPos, vObjNorm, vTexId);
+          vec3 det = sampleEntAtlas(uEntAlb, eUv, dFdx(eUv), dFdy(eUv), vTexId).rgb;
+          // Strong architectural detail on masonry/wood/thatch/shingles/rock; subtler on cloth/metal
+          float str = (vTexId < 4.5 || vTexId > 6.5) ? 0.88 : 0.62;
+          vec3 modCol = mix(vec3(1.0), det * 1.12, str);
+          diffuseColor.rgb *= modCol;
+          entDetailLum = dot(det, vec3(0.333));
+        }`
+      )
+      .replace(
+        '#include <normal_fragment_maps>',
+        `#include <normal_fragment_maps>
+        if (uEntBump > 0.01 && vTexId < 7.5 && vMatProps.z < 0.25) {
+          vec2 nUv = computeBoxUv(vObjPos, vObjNorm, vTexId);
+          vec3 mapN = sampleEntAtlas(uEntNrm, nUv, dFdx(nUv), dFdy(nUv), vTexId).xyz * 2.0 - 1.0;
+          float bStr = uEntBump * ((vTexId < 4.5 || vTexId > 6.5) ? 0.95 : 0.45);
+          normal = perturbEntNormal(normal, mapN, nUv, bStr);
+        }`
       )
       .replace(
         '#include <roughnessmap_fragment>',
         `#include <roughnessmap_fragment>
-        roughnessFactor = clamp(vMatProps.x, 0.14, 0.96);`
+        // Crevices & mortar lines stay rougher; raised stone/metal highlights stay crisper
+        float rMod = clamp(1.08 - entDetailLum * 0.16, 0.86, 1.18);
+        roughnessFactor = clamp(vMatProps.x * rMod, 0.14, 0.96);`
       )
       .replace(
         '#include <metalnessmap_fragment>',
@@ -313,11 +402,11 @@ function geomBase() {
     p.push(tag(win, 1.0, 0.80, 0.32, 0, MAT_GLOW));
   }
 
-  // Steep pitched team roof + golden finial
+  // Steep pitched shingled team roof + golden finial
   const roof = new THREE.ConeGeometry(1.74, 1.12, 4);
   roof.rotateY(Math.PI / 4);
   roof.translate(0, 3.04, 0);
-  p.push(tag(roof, 1, 1, 1, 0.94, MAT_CLOTH));
+  p.push(tag(roof, 1, 1, 1, 0.94, MAT_ROOF));
 
   // 4 octagonal corner watch-towers with team spires & golden tips
   const corners = [[-1.40, -1.40], [1.40, -1.40], [-1.40, 1.40], [1.40, 1.40]];
@@ -332,7 +421,7 @@ function geomBase() {
 
     const cap = new THREE.ConeGeometry(0.56, 0.82, 8);
     cap.translate(cx, 2.54, cz);
-    p.push(tag(cap, 1, 1, 1, 0.95, MAT_CLOTH));
+    p.push(tag(cap, 1, 1, 1, 0.95, MAT_ROOF));
 
     const tip = new THREE.OctahedronGeometry(0.10, 0);
     tip.translate(cx, 2.98, cz);
@@ -447,7 +536,7 @@ function geomFarm() {
 
   const millCap = new THREE.ConeGeometry(0.40, 0.46, 8);
   millCap.translate(0.56, 1.70, -0.44);
-  p.push(tag(millCap, 1, 1, 1, 0.94, MAT_CLOTH));
+  p.push(tag(millCap, 1, 1, 1, 0.94, MAT_ROOF));
 
   const hub = new THREE.CylinderGeometry(0.10, 0.10, 0.16, 6);
   hub.rotateX(Math.PI / 2);
@@ -483,11 +572,11 @@ function geomMine() {
   const rock = new THREE.DodecahedronGeometry(0.96, 0);
   rock.scale(1.12, 0.88, 0.96);
   rock.translate(0, 0.54, -0.22);
-  p.push(tag(rock, 0.46, 0.48, 0.52, 0, MAT_STONE));
+  p.push(tag(rock, 0.46, 0.48, 0.52, 0, MAT_ROCK));
 
   const crag2 = new THREE.DodecahedronGeometry(0.54, 0);
   crag2.translate(-0.58, 0.34, 0.06);
-  p.push(tag(crag2, 0.40, 0.42, 0.46, 0, MAT_STONE));
+  p.push(tag(crag2, 0.40, 0.42, 0.46, 0, MAT_ROCK));
 
   const mouth = new THREE.BoxGeometry(0.68, 0.70, 0.36);
   mouth.translate(0, 0.36, 0.48);
@@ -550,12 +639,12 @@ function geomGoldMine() {
   const cliffMain = new THREE.DodecahedronGeometry(0.84, 0);
   cliffMain.scale(1.12, 0.96, 0.78);
   cliffMain.translate(-0.22, 0.70, -0.38);
-  p.push(tag(cliffMain, 0.45, 0.43, 0.42, 0, MAT_STONE));
+  p.push(tag(cliffMain, 0.45, 0.43, 0.42, 0, MAT_ROCK));
 
   const cliffEast = new THREE.DodecahedronGeometry(0.56, 0);
   cliffEast.scale(0.95, 0.85, 0.75);
   cliffEast.translate(0.54, 0.48, -0.44);
-  p.push(tag(cliffEast, 0.40, 0.39, 0.39, 0, MAT_STONE));
+  p.push(tag(cliffEast, 0.40, 0.39, 0.39, 0, MAT_ROCK));
 
   // Exposed gold ore seams sparkling in the excavated cliff face
   const seamSpecs = [
@@ -589,11 +678,11 @@ function geomGoldMine() {
   lantern.translate(-0.22, 0.86, 0.34);
   p.push(tag(lantern, 1.0, 0.84, 0.30, 0, MAT_GLOW));
 
-  // Timber roofed shed / team-colored canopy over the shaft mouth
+  // Timber roofed shed / team-colored shingled canopy over the shaft mouth
   const canopy = new THREE.BoxGeometry(1.06, 0.14, 0.74);
   canopy.rotateX(0.24);
   canopy.translate(-0.22, 1.24, 0.18);
-  p.push(tag(canopy, 1, 1, 1, 0.94, MAT_CLOTH));
+  p.push(tag(canopy, 1, 1, 1, 0.94, MAT_ROOF));
 
   // Steel minecart rails with wooden sleepers leading out of the shaft
   for (let s = 0; s < 4; s++) {
@@ -675,7 +764,7 @@ function geomTrainingGrounds() {
   roof.rotateY(Math.PI / 4);
   roof.scale(1.12, 1, 0.90);
   roof.translate(0, 1.70, -0.18);
-  p.push(tag(roof, 1, 1, 1, 0.94, MAT_CLOTH));
+  p.push(tag(roof, 1, 1, 1, 0.94, MAT_ROOF));
 
   // Corner palisade stakes
   for (const sx of [-0.88, 0.88]) {
@@ -729,7 +818,7 @@ function geomArcheryAcademy() {
   const roof = new THREE.BoxGeometry(1.88, 0.18, 1.12);
   roof.rotateX(0.24);
   roof.translate(0, 1.26, -0.36);
-  p.push(tag(roof, 1, 1, 1, 0.92, MAT_CLOTH));
+  p.push(tag(roof, 1, 1, 1, 0.92, MAT_ROOF));
 
   // Roof ridge pennant
   const pole = new THREE.CylinderGeometry(0.035, 0.035, 0.62, 5);
@@ -775,7 +864,7 @@ function geomHorseField() {
   roof.rotateY(Math.PI / 4);
   roof.scale(1.12, 1, 0.84);
   roof.translate(0, 1.54, -0.34);
-  p.push(tag(roof, 1, 1, 1, 0.90, MAT_CLOTH));
+  p.push(tag(roof, 1, 1, 1, 0.90, MAT_ROOF));
 
   // Front paddock rails + posts + water trough + hay bale
   for (const px of [-0.84, 0, 0.84]) {
@@ -917,7 +1006,7 @@ function geomAgoge() {
   ped.rotateY(Math.PI / 4);
   ped.scale(1.06, 1, 1.08);
   ped.translate(0, 1.90, 0.05);
-  p.push(tag(ped, 1, 1, 1, 0.94, MAT_CLOTH));
+  p.push(tag(ped, 1, 1, 1, 0.94, MAT_ROOF));
 
   const shield = new THREE.CylinderGeometry(0.30, 0.30, 0.09, 12);
   shield.rotateX(Math.PI / 2);

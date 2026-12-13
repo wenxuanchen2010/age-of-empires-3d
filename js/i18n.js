@@ -2392,9 +2392,39 @@ window.AOE_I18N = (function () {
   function getReleaseNotesHtml(escapeHtml) {
     const RELEASES = [
       {
-        version: 'v3.2.1',
+        version: 'v3.3.0',
         date: '2026-12-13',
         latest: true,
+        tag: { en: 'Age of Empires PBR Textures', zh: '帝国时代 PBR 材质贴图', es: 'Texturas PBR Age of Empires' },
+        title: {
+          en: 'Procedural Age of Empires PBR Texture & Normal-Map Pipeline Across Terrain, Water, All 13 Buildings, 12 Units & Foliage',
+          zh: '全场景帝国时代风格 PBR 材质与法线贴图系统：地形混合地表、水岸浪花、13 种建筑砖石瓦木、12 种兵种质感与松针树林',
+          es: 'Sistema de Texturas PBR y Mapas de Normales estilo Age of Empires para Terreno, Agua, 13 Edificios, 12 Unidades y Bosques',
+        },
+        items: {
+          en: [
+            '<strong>Zero-Download Procedural PBR Texture &amp; Normal Atlases (<code>textures3d.js</code>)</strong>: Baked once at boot with mipmaps &amp; anisotropic filtering — zero external asset latency and 0 extra draw calls.',
+            '<strong>Age of Empires Multi-Layer Terrain &amp; Water Foam</strong>: Replaced flat ground with sunlit meadow grass turf, earthy forest loam, stratified cliff rock with Sobel normal relief, wet riverbank sand, and animated water caustics &amp; shoreline foam.',
+            '<strong>8-Surface Medieval Architecture &amp; Unit Atlas (Zero Texture Sliding)</strong>: Every building &amp; unit now renders dressed ashlar castle stone with dark mortar, oak timber planks &amp; iron studs, woven golden thatch, overlapping fish-scale roof shingles, veined classical marble, woven linen cloth, hammered steel/bronze armor, and fractured ore rock — locked to pre-animation object space so textures stay crisp while troops march and banners flutter.',
+            '<strong>Textured Evergreen Pine Canopies</strong>: Added layered conifer bough &amp; needle detail to all 3D trees so forests blend organically with the medieval terrain.',
+          ],
+          zh: [
+            '<strong>零外部下载程序化 PBR 纹理与法线图集（<code>textures3d.js</code>）</strong>：启动瞬间离线烘焙并开启 Mipmap 与各向异性过滤，不增加任何网络加载与额外 Draw Call。',
+            '<strong>帝国时代多图层地表混合 &amp; 水岸浪花</strong>：以日光草坪、林地泥土、带 Sobel 法线凹凸的层理崖岩、河岸湿沙取代平涂地形，并加入水波焦散与岸边浪花。',
+            '<strong>8 种中世纪建筑与兵种表面材质（骨骼动画零滑动）</strong>：全面覆盖城堡灰浆砌石、橡木板与铁钉、编织茅草屋顶、鱼鳞瓦片、古典纹理大理石、亚麻战旗布纹、锻打钢甲/青铜与矿石岩面，锁定在骨骼动画前的模型空间，行军挥砍与飘旗均不滑移。',
+            '<strong>松针层次树林贴图</strong>：为全图 3D 针叶林注入松枝与针叶纹理细节，告别纯色几何锥体。',
+          ],
+          es: [
+            '<strong>Atlas Procedural PBR y Normales (<code>textures3d.js</code>)</strong>: Texturas con mipmaps y filtrado anisotrópico generadas al iniciar con 0 draw calls adicionales.',
+            '<strong>Terreno Multicapa y Espuma de Agua</strong>: Pradera soleada, tierra de bosque, roca estratificada con relieve normal, arena húmeda y cáusticas/espuma en ríos.',
+            '<strong>8 Materiales Medievales en Edificios y Unidades</strong>: Mampostería de castillo, tablones de roble, paja tejida, tejas superpuestas, mármol veteado, lino tejido, acero forjado y roca mineral sin deslizamiento durante la animación GPU.',
+          ],
+        },
+      },
+      {
+        version: 'v3.2.1',
+        date: '2026-12-13',
+        latest: false,
         tag: { en: 'Realistic 3D Gold Mines', zh: '写实 3D 金矿升级', es: 'Minas de Oro 3D Realistas' },
         title: {
           en: 'Redesigned Realistic 3D Gold Mine Building & Granite-and-Quartz Gold Mountain Outcrops',

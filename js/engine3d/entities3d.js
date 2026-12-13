@@ -51,7 +51,7 @@ const WORKING_STATES = new Set([
 ]);
 
 export class Entities3D {
-  constructor(scene, world, qualityTier = 'medium') {
+  constructor(scene, world, qualityTier = 'medium', maxAnisotropy = 4) {
     this.scene = scene;
     this.world = world;
     this.qualityTier = qualityTier;
@@ -60,7 +60,7 @@ export class Entities3D {
     this.scene.add(this.group);
 
     this.animUniforms = { uTime: { value: 0 } };
-    this.mat = createTeamMaskedMaterial(this.animUniforms);
+    this.mat = createTeamMaskedMaterial(this.animUniforms, maxAnisotropy, qualityTier);
 
     this.bldgMeshes = {};
     this.bldgAnimAttrs = {};

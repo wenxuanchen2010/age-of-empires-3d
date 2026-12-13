@@ -4,6 +4,7 @@
  */
 import * as THREE from '../vendor/three.module.min.js';
 import { mergeGeometries } from '../vendor/BufferGeometryUtils.js';
+import { getTerrainTexturePack, getEntityTexturePack } from './textures3d.js';
 
 const CHUNK_TILES = 32;
 const WATER_LEVEL = 0.22;
@@ -214,12 +215,17 @@ function buildGoldMountainGeometry() {
 }
 
 export class Terrain3D {
-  constructor(scene, world) {
+  constructor(scene, world, maxAnisotropy = 4, qualityTier = 'medium') {
     this.scene = scene;
     this.world = world;
+    this.qualityTier = qualityTier;
+    this.maxAnisotropy = maxAnisotropy;
     this.group = new THREE.Group();
     this.group.name = 'Terrain3DGroup';
     this.scene.add(this.group);
+
+    this.terrainTexPack = getTerrainTexturePack(maxAnisotropy);
+    this.entityTexPack = getEntityTexturePack(maxAnisotropy);
 
     this.chunks = [];
     this.waterMesh = null;
@@ -248,18 +254,23 @@ export class Terrain3D {
       uFogEnabled: { value: 0.0 },
     };
 
-    // PBR Procedural Splat Material: razor sharp at 1080p, 2K & 4K
+    // Age of Empires Multi-Layer PBR Terrain Splatting + Sobel Normal Perturbation
     this.terrainMat = new THREE.MeshStandardMaterial({
       vertexColors: true,
-      roughness: 0.88,
-      metalness: 0.04,
+      roughness: 0.90,
+      metalness: 0.03,
       flatShading: false,
     });
     const su = this.sharedUniforms;
+    const tPack = this.terrainTexPack;
+    const bumpAmt = qualityTier === 'low' ? 0.0 : 0.62;
     this.terrainMat.onBeforeCompile = (shader) => {
       shader.uniforms.uFogTex = su.uFogTex;
       shader.uniforms.uWorldSize = su.uWorldSize;
       shader.uniforms.uFogEnabled = su.uFogEnabled;
+      shader.uniforms.uTerrAlb = { value: tPack.albedoAtlas };
+      shader.uniforms.uTerrNrm = { value: tPack.normalAtlas };
+      shader.uniforms.uTerrBump = { value: bumpAmt };
 
       shader.vertexShader = shader.vertexShader
         .replace('#include <common>', '#include <common>\nvarying vec3 vWPos;\nvarying vec3 vWNorm;')
@@ -275,35 +286,101 @@ export class Terrain3D {
           '#include <common>',
           `#include <common>
            uniform sampler2D uFogTex;
+           uniform sampler2D uTerrAlb;
+           uniform sampler2D uTerrNrm;
+           uniform float uTerrBump;
            uniform vec2 uWorldSize;
            uniform float uFogEnabled;
            varying vec3 vWPos;
-           varying vec3 vWNorm;`
+           varying vec3 vWNorm;
+
+           vec4 sampleTerrCell(sampler2D atlas, vec2 uv, vec2 dux, vec2 duy, vec2 cell) {
+             vec2 local = clamp(fract(uv), 0.004, 0.996);
+             vec2 atlasUv = (cell + local) * 0.5;
+             return textureGrad(atlas, atlasUv, dux * 0.5, duy * 0.5);
+           }
+
+           vec3 perturbTerrNormal(vec3 surfNorm, vec3 mapN, vec2 uv, float scale) {
+             vec3 q0 = dFdx(-vViewPosition.xyz);
+             vec3 q1 = dFdy(-vViewPosition.xyz);
+             vec2 st0 = dFdx(uv);
+             vec2 st1 = dFdy(uv);
+             vec3 N = normalize(surfNorm);
+             vec3 q1perp = cross(q1, N);
+             vec3 q0perp = cross(N, q0);
+             vec3 T = q1perp * st0.x + q0perp * st1.x;
+             vec3 B = q1perp * st0.y + q0perp * st1.y;
+             float det = max(dot(T, T), dot(B, B));
+             float s = (det == 0.0) ? 0.0 : inversesqrt(det);
+             return normalize(N + (T * (mapN.x * scale) + B * (mapN.y * scale)) * s);
+           }`
         )
         .replace(
           '#include <color_fragment>',
           `#include <color_fragment>
-           // Ultra-fast 4-ALU world-space procedural micro-detail splat (1080p/2K/4K crisp!)
-           float micro = sin(vWPos.x * 5.2 + cos(vWPos.z * 4.7)) * cos(vWPos.z * 5.6 - sin(vWPos.x * 3.9));
-           diffuseColor.rgb *= (0.97 + micro * 0.055);
+           vec2 tUv = vWPos.xz * 0.145;
+           vec2 tDux = dFdx(tUv);
+           vec2 tDuy = dFdy(tUv);
 
-           // Steep cliff slope rock strata
+           // Smooth low-frequency organic biome patch mask for AoE earth/grass mottling
+           float earthPatch = smoothstep(0.28, 0.78, sin(vWPos.x * 0.095 + cos(vWPos.z * 0.085)) * 0.5 + 0.5);
            float slope = clamp((0.86 - vWNorm.y) * 3.8, 0.0, 1.0);
-           if (slope > 0.02) {
-             float strata = 0.90 + 0.14 * sin(vWPos.y * 9.5 + vWPos.x * 0.6);
-             vec3 rockCol = vec3(0.43, 0.41, 0.38) * strata;
-             diffuseColor.rgb = mix(diffuseColor.rgb, rockCol, slope * 0.82);
+           float highRock = clamp((vWPos.y - 1.38) * 1.1, 0.0, 1.0);
+           float rockW = clamp(max(slope * 0.92, highRock * 0.75), 0.0, 1.0);
+           float shoreW = 1.0 - smoothstep(0.18, 0.44, vWPos.y);
+
+           vec3 grassTex = sampleTerrCell(uTerrAlb, tUv, tDux, tDuy, vec2(0.0, 1.0)).rgb;
+           vec3 groundTint = grassTex;
+           if (earthPatch > 0.04) {
+             vec3 dirtTex = sampleTerrCell(uTerrAlb, tUv * 1.15, tDux * 1.15, tDuy * 1.15, vec2(1.0, 1.0)).rgb;
+             groundTint = mix(grassTex, dirtTex, earthPatch * 0.34);
+           }
+           // Keep meadow texture low-contrast & warm so armies/buildings pop cleanly
+           diffuseColor.rgb *= mix(vec3(1.0), groundTint * 1.20, 0.78);
+
+           // Stratified weathered cliff rock on hills & mountains (fetched only on slopes/peaks!)
+           if (rockW > 0.02) {
+             vec3 rockTex = sampleTerrCell(uTerrAlb, tUv * 1.05, tDux * 1.05, tDuy * 1.05, vec2(0.0, 0.0)).rgb;
+             vec3 cliffCol = rockTex * vec3(0.76, 0.73, 0.68);
+             float snowCap = smoothstep(3.1, 4.1, vWPos.y) * clamp(vWNorm.y * 1.2, 0.0, 1.0);
+             cliffCol = mix(cliffCol, vec3(0.90, 0.92, 0.96), snowCap * 0.85);
+             diffuseColor.rgb = mix(diffuseColor.rgb, cliffCol, rockW * 0.88);
            }
 
-           // Subtle wet sand shoreline darkening near water level
-           float shoreBand = 1.0 - smoothstep(0.18, 0.34, vWPos.y);
-           diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * 0.74, shoreBand * 0.42);
+           // Wet sandy riverbank sediment near water level (fetched only near shorelines!)
+           if (shoreW > 0.01) {
+             vec3 sandTex = sampleTerrCell(uTerrAlb, tUv * 1.25, tDux * 1.25, tDuy * 1.25, vec2(1.0, 0.0)).rgb;
+             vec3 wetSand = sandTex * vec3(0.78, 0.72, 0.58);
+             diffuseColor.rgb = mix(diffuseColor.rgb, wetSand, shoreW * 0.62);
+           }
 
            // GPU feathered Fog of War
            if (uFogEnabled > 0.5) {
              vec2 fogUv = clamp(vWPos.xz / uWorldSize, 0.001, 0.999);
              float vis = texture2D(uFogTex, fogUv).r;
              diffuseColor.rgb = mix(vec3(0.05, 0.055, 0.065), diffuseColor.rgb, smoothstep(0.05, 0.85, vis));
+           }`
+        )
+        .replace(
+          '#include <normal_fragment_maps>',
+          `#include <normal_fragment_maps>
+           if (uTerrBump > 0.01) {
+             vec2 nUv = vWPos.xz * 0.145;
+             vec2 nDux = dFdx(nUv);
+             vec2 nDuy = dFdy(nUv);
+             float nSlope = clamp((0.86 - vWNorm.y) * 3.8, 0.0, 1.0);
+             float nShore = 1.0 - smoothstep(0.18, 0.44, vWPos.y);
+             vec3 nBlend = sampleTerrCell(uTerrNrm, nUv, nDux, nDuy, vec2(0.0, 1.0)).xyz * 2.0 - 1.0;
+             if (nSlope > 0.03) {
+               vec3 nRock = sampleTerrCell(uTerrNrm, nUv * 1.05, nDux * 1.05, nDuy * 1.05, vec2(0.0, 0.0)).xyz * 2.0 - 1.0;
+               nBlend = mix(nBlend, nRock, nSlope);
+             }
+             if (nShore > 0.03) {
+               vec3 nSand = sampleTerrCell(uTerrNrm, nUv * 1.25, nDux * 1.25, nDuy * 1.25, vec2(1.0, 0.0)).xyz * 2.0 - 1.0;
+               nBlend = mix(nBlend, nSand, nShore * 0.65);
+             }
+             float bStr = uTerrBump * (0.48 + nSlope * 0.85);
+             normal = perturbTerrNormal(normal, nBlend, nUv, bStr);
            }`
         );
     };
@@ -433,9 +510,15 @@ export class Terrain3D {
         .replace(
           '#include <color_fragment>',
           `#include <color_fragment>
-           float w1 = sin(vWorldPos.x * 1.45 + uTime * 2.2) * cos(vWorldPos.z * 1.25 - uTime * 1.7);
-           float w2 = sin((vWorldPos.x - vWorldPos.z) * 2.4 + uTime * 3.1);
-           diffuseColor.rgb += vec3(0.05, 0.10, 0.13) * ((w1 + w2 * 0.5) * 0.35 + 0.45);
+           // Dual-scrolling sunlit Age of Empires water caustics & subtle shoreline foam
+           float w1 = sin(vWorldPos.x * 1.45 + uTime * 2.1) * cos(vWorldPos.z * 1.25 - uTime * 1.6);
+           float w2 = sin((vWorldPos.x - vWorldPos.z) * 2.3 + uTime * 2.9);
+           float w3 = cos((vWorldPos.x * 0.8 + vWorldPos.z * 1.7) * 2.1 - uTime * 1.9);
+           float caustic = smoothstep(0.42, 0.95, (w1 + w2 * 0.6 + w3 * 0.4) * 0.45 + 0.48);
+           diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.14, 0.46, 0.66), 0.35);
+           diffuseColor.rgb += vec3(0.14, 0.24, 0.26) * caustic;
+           float foamWave = smoothstep(0.66, 0.95, sin(vWorldPos.x * 3.1 + vWorldPos.z * 2.7 + uTime * 3.4) * 0.5 + 0.5);
+           diffuseColor.rgb += vec3(0.22, 0.28, 0.30) * foamWave * 0.24;
            if (uFogEnabled > 0.5) {
              vec2 fogUv = clamp(vWorldPos.xz / uWorldSize, 0.001, 0.999);
              float vis = texture2D(uFogTex, fogUv).r;
@@ -460,20 +543,24 @@ export class Terrain3D {
       flatShading: true,
     });
     const su = this.sharedUniforms;
+    const ePack = this.entityTexPack;
     mat.onBeforeCompile = (shader) => {
       shader.uniforms.uTime = su.uTime;
+      shader.uniforms.uRockAlb = { value: ePack.albedoAtlas };
       shader.vertexShader = shader.vertexShader
         .replace(
           '#include <common>',
           `#include <common>
            attribute float aGoldMask;
            varying float vGoldMask;
-           varying vec3 vGoldWPos;`
+           varying vec3 vGoldWPos;
+           varying vec3 vGoldObjPos;`
         )
         .replace(
           '#include <worldpos_vertex>',
           `#include <worldpos_vertex>
            vGoldMask = aGoldMask;
+           vGoldObjPos = position;
            #ifdef USE_INSTANCING
              vGoldWPos = (modelMatrix * instanceMatrix * vec4(transformed, 1.0)).xyz;
            #else
@@ -485,8 +572,19 @@ export class Terrain3D {
           '#include <common>',
           `#include <common>
            uniform float uTime;
+           uniform sampler2D uRockAlb;
            varying float vGoldMask;
-           varying vec3 vGoldWPos;`
+           varying vec3 vGoldWPos;
+           varying vec3 vGoldObjPos;`
+        )
+        .replace(
+          '#include <color_fragment>',
+          `#include <color_fragment>
+           // Cell (3,0) in WebGL Y-up = bottom-right cell 7 (Fractured Mineral Ore Rock)
+           vec2 rUv = (vGoldObjPos.xz + vGoldObjPos.y * 0.55) * 0.85;
+           vec2 cellUv = (vec2(3.0, 0.0) + clamp(fract(rUv), 0.006, 0.994)) * vec2(0.25, 0.5);
+           vec3 rockDetail = textureGrad(uRockAlb, cellUv, dFdx(rUv) * vec2(0.25, 0.5), dFdy(rUv) * vec2(0.25, 0.5)).rgb;
+           diffuseColor.rgb *= mix(rockDetail * 1.15, vec3(1.0), smoothstep(0.55, 0.95, vGoldMask));`
         )
         .replace(
           '#include <roughnessmap_fragment>',

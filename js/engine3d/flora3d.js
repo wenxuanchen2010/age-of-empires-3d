@@ -8,6 +8,7 @@
 import * as THREE from '../vendor/three.module.min.js';
 import { mergeGeometries } from '../vendor/BufferGeometryUtils.js';
 import { sampleWorldHeight } from './terrain3d.js';
+import { getFoliageDetailTexture } from './textures3d.js';
 
 const CLUSTER_TILES = 32;
 
@@ -133,7 +134,7 @@ function createPebbleGeometry() {
 }
 
 export class Flora3D {
-  constructor(scene, world, qualityTier = 'medium') {
+  constructor(scene, world, qualityTier = 'medium', maxAnisotropy = 4) {
     this.scene = scene;
     this.world = world;
     this.qualityTier = qualityTier;
@@ -144,6 +145,7 @@ export class Flora3D {
     this.cols = Math.ceil(world.width / CLUSTER_TILES);
     this.rows = Math.ceil(world.height / CLUSTER_TILES);
     this.windUniforms = { uTime: { value: 0 } };
+    this.foliageTex = getFoliageDetailTexture(maxAnisotropy);
 
     this.treeGeomLOD0 = createTreeLOD0();
     this.treeGeomLOD1 = createTreeLOD1();
@@ -153,24 +155,36 @@ export class Flora3D {
 
     this.treeMat = new THREE.MeshStandardMaterial({
       vertexColors: true,
-      roughness: 0.82,
+      roughness: 0.84,
       metalness: 0.02,
       flatShading: true,
     });
     const windU = this.windUniforms;
+    const fTex = this.foliageTex;
     this.treeMat.onBeforeCompile = (shader) => {
       shader.uniforms.uTime = windU.uTime;
+      shader.uniforms.uFoliageTex = { value: fTex };
       shader.vertexShader = shader.vertexShader
-        .replace('#include <common>', '#include <common>\nuniform float uTime;')
+        .replace('#include <common>', '#include <common>\nuniform float uTime;\nvarying vec3 vTreeLocal;')
         .replace(
           '#include <begin_vertex>',
           `#include <begin_vertex>
+           vTreeLocal = position;
            #ifdef USE_INSTANCING
              float swayW = max(0.0, transformed.y - 0.10);
              float phase = instanceMatrix[3][0] * 0.37 + instanceMatrix[3][2] * 0.29;
              transformed.x += sin(uTime * 1.9 + phase) * 0.048 * swayW;
              transformed.z += cos(uTime * 1.5 + phase) * 0.034 * swayW;
            #endif`
+        );
+      shader.fragmentShader = shader.fragmentShader
+        .replace('#include <common>', '#include <common>\nuniform sampler2D uFoliageTex;\nvarying vec3 vTreeLocal;')
+        .replace(
+          '#include <color_fragment>',
+          `#include <color_fragment>
+           vec2 fUv = vec2(atan(vTreeLocal.z, vTreeLocal.x) * 0.3183 + 0.5, vTreeLocal.y * 0.85);
+           vec3 fDet = texture2D(uFoliageTex, fUv).rgb;
+           diffuseColor.rgb *= mix(vec3(1.0), fDet * 1.12, 0.72);`
         );
     };
 

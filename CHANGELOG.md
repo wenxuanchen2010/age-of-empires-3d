@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented in this file.
 
+## [v3.3.0] - 2026-12-13
+### Added — Age of Empires PBR Texture & Normal-Map Pipeline (Lift Tier)
+- **Procedural PBR Albedo & Sobel Normal Atlas Generator (`js/engine3d/textures3d.js`)**: Zero-download singleton texture baker generating seamless, mipmapped, anisotropic-filtered 2×2 terrain atlases (Meadow Grass, Forest Floor Dirt, Stratified Cliff Rock, Riverbank Sand), 4×2 medieval architecture/unit detail + normal atlases (Ashlar Castle Masonry, Oak Timber Planks, Woven Golden Thatch, Overlapping Roof Shingles, Veined Classical Marble, Woven Banner Linen, Hammered Steel/Bronze Armor, Fractured Mineral Rock), and an evergreen pine-needle foliage map.
+- **Multi-Layer Terrain Splatting, Water Caustics & Shoreline Foam (`js/engine3d/terrain3d.js`)**: Replaced the single sine wave with `textureGrad` multi-biome splatting + view-space normal perturbation (`perturbTerrNormal`), added animated water caustics & shoreline foam, and textured Gold Mountain granite with fractured mineral ore detail.
+- **Zero-Slide Object-Space Triplanar Material Atlas (`js/engine3d/models3d.js`, `js/engine3d/entities3d.js`, `js/engine3d/viewport3d.js`)**: Added `aTexId` per part and pre-animation object-space box projection (`textureGrad` + `perturbEntNormal` + crevice roughness modulation) inside the shared instanced shader — adding dressed stone mortar, overlapping team-tinted roof shingles, oak planks, woven thatch, marble veins, linen weave, and hammered metal across all 13 buildings and 12 units with **0 extra draw calls** and zero texture sliding during GPU rigging.
+- **Textured Pine Canopies (`js/engine3d/flora3d.js`)**: Added cylindrical evergreen bough & needle detail onto `treeMat`.
+
 ## [v3.2.1] - 2026-12-13
 ### Improved — Realistic 3D Gold Mines & Gold Mountain Outcrops
 - **3D Gold Mine Building (`js/engine3d/models3d.js`, `js/engine3d/entities3d.js`)**: Rebuilt `geomGoldMine()` into a detailed deep-shaft gold mining camp with a gold-veined granite cut, timber-braced mine tunnel adit, hanging glowing miner's lantern, wooden-sleeper steel rail track, wheeled ore minecart brimming with gold nuggets, glowing masonry assay smelter (with aligned chimney smoke), refined gold bullion pallet, and fluttering team pennant.

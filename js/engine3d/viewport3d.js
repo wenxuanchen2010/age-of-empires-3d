@@ -220,9 +220,10 @@ function loadWorld(world) {
   if (!ensureRenderer()) return;
   disposeWorldObjects();
 
-  terrain3d = new Terrain3D(scene, world);
-  flora3d = new Flora3D(scene, world, hwTierInfo.tier);
-  entities3d = new Entities3D(scene, world, hwTierInfo.tier);
+  const maxAniso = Math.min(8, renderer.capabilities.getMaxAnisotropy ? renderer.capabilities.getMaxAnisotropy() : 4);
+  terrain3d = new Terrain3D(scene, world, maxAniso, hwTierInfo.tier);
+  flora3d = new Flora3D(scene, world, hwTierInfo.tier, maxAniso);
+  entities3d = new Entities3D(scene, world, hwTierInfo.tier, maxAniso);
   camYaw = 0;
   targetYaw = 0;
   lastFogEnabled = null;
