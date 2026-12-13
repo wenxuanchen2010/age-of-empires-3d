@@ -1,6 +1,13 @@
-# Changelog — Age of Empires 2.5D Remastered
+# Changelog — Age of Empires 3D (WebGL2 RTS)
 
 All notable changes to this project are documented in this file.
+
+## [v3.0.0] - 2026-12-13
+### Added — Full WebGL2 3D Engine (Stretch Architecture)
+- **PBR 3D Heightfield Terrain & GPU Fog of War (`js/engine3d/terrain3d.js`)**: Replaced 16px/tile 2D bitmap stretching with chunked 32×32 continuous 3D heightfield meshes, procedural world-space PBR micro-detail splat shaders (grass grain, steep cliff rock strata, wet shorelines, snow peaks), animated reflective 3D water, 4-tile crystalline 3D Gold Mountains, 0.0ms GPU feathered Fog of War `DataTexture`, and iterative heightfield raycasting.
+- **32×32 2-Tier Distance LOD Forest (`js/engine3d/flora3d.js`)**: Rebuilt all trees & berry bushes as frustum-culled 32×32 `InstancedMesh` clusters with GPU wind sway, automatic 2-tier distance LOD (`LOD0` 2-tier pine near camera → `LOD1` 8-triangle pine mid/far), and live single-cluster rebuilds on tree chop & 4s tree regrowth.
+- **13 Unique 3D Buildings, 12 Unique 3D Units & GLB Override Registry (`js/engine3d/models3d.js`, `js/engine3d/entities3d.js`)**: Built distinct stylized low-poly 3D architectural models for all 13 buildings (Base Keep, Hut, Windmill Farm, Iron Mine, Gold Smelter, Training Grounds, Archery Academy, Stables, Archer Tower with perched archer, Roman Cart Grounds, Greek Marble Agoge, Mali Ivory Elephant Gate, Persian Mosque) and all 12 units (Villager, Miner, Melee, Archer, Mongol Mounted Archer, Cavalry, Armored Knight, Roman Twin-Horse Chariot, Greek Spartan, Mali War Elephant, Persian Priest, Egyptian Mummy) using custom `aTeamMask` single-draw-call `InstancedMesh` shaders, plus external `.glb` override loading via locally vendored `GLTFLoader.js`, 3D selection rings, 3D building placement ghost, 3D floating health bars, idle `!` beacons, parabolic 3D arrows, and pooled smoke/fire particles.
+- **360° RTS 3D Camera, 3D Spatial Audio & 4-Tier Auto-Quality Matrix (`js/engine3d/viewport3d.js`, `js/engine3d/spatialAudio3d.js`)**: Added smooth 47° RTS 3D perspective camera with `Q`/`E`/`R` 360° rotation, yaw-aware panning, stereo distance-attenuated 3D Web Audio battlefield sound, hardware 4-tier auto-quality (`low`/`medium`/`high`/`ultra`), and instant `3D / 2D` HUD toggle (`?renderer=2d` fallback) with 100% singleplayer & 10-player multiplayer protocol compatibility.
 
 ## [v2.8.0] - 2026-12-12
 ### Performance & Architecture

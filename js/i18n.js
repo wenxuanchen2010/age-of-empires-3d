@@ -2123,9 +2123,37 @@ window.AOE_I18N = (function () {
   function getReleaseNotesHtml(escapeHtml) {
     const RELEASES = [
       {
+        version: 'v3.0.0',
+        date: '2026-12-13',
+        latest: true,
+        tag: { en: '3D WebGL2 Engine', zh: 'WebGL2 全3D引擎', es: 'Motor 3D WebGL2' },
+        title: {
+          en: 'Full 3D Heightfield World, 13 3D Buildings, 12 3D Units, 2-Tier LOD & 360° Camera',
+          zh: '全 3D 高度场地形、13 种 3D 建筑、12 种 3D 兵种、二级距离 LOD、360° 自由镜头与空间音效',
+          es: 'Terreno 3D PBR, 13 Edificios 3D, 12 Unidades 3D, LOD de 2 Niveles y Cámara 360°',
+        },
+        items: {
+          en: [
+            '<strong>PBR 3D Heightfield Terrain &amp; GPU Fog of War</strong>: Eliminated 1080p bitmap stretching with continuous 32×32 3D heightfield chunks, procedural grass/cliff/shore shaders, animated water, 4-tile crystalline Gold Mountains, and 0ms GPU feathered Fog of War.',
+            '<strong>13 Distinct 3D Buildings &amp; 12 Distinct 3D Units</strong>: Every building &amp; unit rebuilt as stylized low-poly 3D models batched via custom <code>aTeamMask</code> <code>InstancedMesh</code> (plus external <code>.glb</code> override loader), with 3D selection rings, 3D HP bars, idle <code>!</code> beacons, parabolic arrows &amp; building fire/smoke.',
+            '<strong>32×32 2-Tier Forest LOD, 360° Camera &amp; 3D Spatial Audio</strong>: Distance-driven tree LOD slashes dense Forest GPU triangles by ~75%; rotate freely with <code>Q/E/R</code> or HUD buttons, toggle <code>3D / 2D</code> live anytime with 100% Multiplayer compatibility.',
+          ],
+          zh: [
+            '<strong>PBR 3D 高度场地形 &amp; GPU 羽化迷雾</strong>：彻底告别 1080p 像素拉伸，以 32×32 连续 3D 高度场、草地/悬崖/水岸程序化着色器、动态波纹水体、发光水晶 4 格金山与 0ms GPU 战争迷雾重构全图。',
+            '<strong>13 种独立 3D 建筑 + 12 种独立 3D 兵种</strong>：全部建筑与兵种（含蒙古骑射手、罗马双马战车、马里战象、埃及木乃伊等）重构为风格化低模 3D 资产，采用 <code>aTeamMask</code> 单 Draw Call 实例化渲染（并预留 <code>.glb</code> 外部骨骼模型热替换接口），配 3D 血条、闲置 <code>!</code> 提示、3D 抛物线箭矢与受损火焰粒子。',
+            '<strong>32×32 二级距离 LOD 密林、360° 旋转镜头 &amp; 3D 空间音效</strong>：按距离自动切换密林高精度/低模 LOD 大幅降低核显压力；支持 <code>Q/E/R</code> 或小地图下方按钮 360° 旋转视角，并保留一键 <code>3D / 2D</code> 实时切换，多人联机协议 100% 兼容。',
+          ],
+          es: [
+            '<strong>Terreno 3D PBR y Niebla de Guerra en GPU</strong>: Adiós al escalado borroso en 1080p con mallas 3D continuas 32×32, agua animada, Montañas de Oro cristalinas y niebla en GPU.',
+            '<strong>13 Edificios 3D y 12 Unidades 3D</strong>: Todos los edificios y unidades reconstruidos en 3D con <code>InstancedMesh</code>, barras de vida 3D, flechas parabólicas, fuego/humo y soporte para modelos <code>.glb</code>.',
+            '<strong>LOD de Bosque 32×32, Cámara 360° y Audio Espacial 3D</strong>: Rota la cámara con <code>Q/E/R</code> y cambia entre <code>3D / 2D</code> en cualquier momento con compatibilidad multijugador total.',
+          ],
+        },
+      },
+      {
         version: 'v2.8.0',
         date: '2026-12-12',
-        latest: true,
+        latest: false,
         tag: { en: 'Performance Overhaul', zh: '渲染与仿真深度优化', es: 'Rendimiento' },
         title: {
           en: '32×32 Flora Chunks, Incremental Minimap, Zero-Alloc Sort/Spatial Grids & Dynamic Resolution',

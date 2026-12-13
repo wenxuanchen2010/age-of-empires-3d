@@ -365,7 +365,7 @@ window.AOE_MAP_VIEW = (function () {
     elGameScreen = document.getElementById('game-screen');
     elMenuScreen = document.getElementById('menu-screen');
     worldCanvas = document.getElementById('world-canvas');
-    worldCtx = worldCanvas.getContext('2d', { alpha: false });
+    worldCtx = worldCanvas.getContext('2d');
     minimapCanvas = document.getElementById('minimap-canvas');
     minimapCtx = minimapCanvas.getContext('2d');
 
@@ -826,8 +826,19 @@ window.AOE_MAP_VIEW = (function () {
         }
         if (isDraggingMap) {
           const tilePx = getTilePx();
-          const dx = (e.clientX - dragStart.x) / tilePx;
-          const dy = (e.clientY - dragStart.y) / tilePx;
+          let dx = (e.clientX - dragStart.x) / tilePx;
+          let dy = (e.clientY - dragStart.y) / tilePx;
+          if (window.AOE_VIEWPORT_3D && window.AOE_VIEWPORT_3D.isEnabled()) {
+            const yaw = window.AOE_VIEWPORT_3D.getYaw();
+            if (yaw !== 0) {
+              const cosY = Math.cos(yaw);
+              const sinY = Math.sin(yaw);
+              const rx = dx * cosY - dy * sinY;
+              const ry = dx * sinY + dy * cosY;
+              dx = rx;
+              dy = ry;
+            }
+          }
           camera.x = dragStart.camX - dx;
           camera.y = dragStart.camY - dy;
           clampCamera();
@@ -1261,10 +1272,45 @@ window.AOE_MAP_VIEW = (function () {
       camera.x = myBase ? myBase.x : world.spawnOrigin.tx + 0.5;
       camera.y = myBase ? myBase.y : world.spawnOrigin.ty + 0.5;
       camera.zoom = MIN_ZOOM;
+      if (window.AOE_VIEWPORT_3D) window.AOE_VIEWPORT_3D.resetYaw();
       clampCamera();
       updateZoomButtons();
       positionActivePopup();
     });
+
+    // 3D WebGL2 Toggle & Camera Rotation Controls
+    const btnToggle3d = document.getElementById('btn-toggle-3d');
+    const btnCamRotL = document.getElementById('btn-cam-rot-l');
+    const btnCamRotR = document.getElementById('btn-cam-rot-r');
+    const btnCamRotReset = document.getElementById('btn-cam-rot-reset');
+    if (btnToggle3d) {
+      btnToggle3d.addEventListener('click', (e) => {
+        e.currentTarget.blur();
+        if (window.AOE_VIEWPORT_3D) {
+          window.AOE_VIEWPORT_3D.toggleMode();
+          resizeCanvas();
+          positionActivePopup();
+        }
+      });
+    }
+    if (btnCamRotL) {
+      btnCamRotL.addEventListener('click', (e) => {
+        e.currentTarget.blur();
+        if (window.AOE_VIEWPORT_3D) window.AOE_VIEWPORT_3D.rotateYaw(-Math.PI / 6);
+      });
+    }
+    if (btnCamRotR) {
+      btnCamRotR.addEventListener('click', (e) => {
+        e.currentTarget.blur();
+        if (window.AOE_VIEWPORT_3D) window.AOE_VIEWPORT_3D.rotateYaw(Math.PI / 6);
+      });
+    }
+    if (btnCamRotReset) {
+      btnCamRotReset.addEventListener('click', (e) => {
+        e.currentTarget.blur();
+        if (window.AOE_VIEWPORT_3D) window.AOE_VIEWPORT_3D.resetYaw();
+      });
+    }
 
     // Exit & Game Over modals
     btnExitGame.addEventListener('click', (e) => {
@@ -1309,6 +1355,22 @@ window.AOE_MAP_VIEW = (function () {
         const slotNum = e.key === '0' ? 10 : Number(e.key);
         handleSquadKey(slotNum);
         return;
+      }
+
+      // 'Q' / 'E' / 'R' rotate & reset 3D camera yaw
+      if (elExitModal.classList.contains('hidden') && window.AOE_VIEWPORT_3D && window.AOE_VIEWPORT_3D.isEnabled()) {
+        if (e.key === 'q' || e.key === 'Q') {
+          window.AOE_VIEWPORT_3D.rotateYaw(-Math.PI / 6);
+          return;
+        }
+        if (e.key === 'e' || e.key === 'E') {
+          window.AOE_VIEWPORT_3D.rotateYaw(Math.PI / 6);
+          return;
+        }
+        if (e.key === 'r' || e.key === 'R') {
+          window.AOE_VIEWPORT_3D.resetYaw();
+          return;
+        }
       }
 
       // 'B' hotkey toggles Build menu
@@ -2627,6 +2689,10 @@ window.AOE_MAP_VIEW = (function () {
   }
 
   function tileToScreen(tx, ty) {
+    if (window.AOE_VIEWPORT_3D && window.AOE_VIEWPORT_3D.isEnabled()) {
+      const p = window.AOE_VIEWPORT_3D.tileToScreen(tx, ty, window.innerWidth, window.innerHeight);
+      if (p) return p;
+    }
     const tilePx = getTilePx();
     return {
       x: window.innerWidth / 2 + (tx - camera.x) * tilePx,
@@ -2636,6 +2702,10 @@ window.AOE_MAP_VIEW = (function () {
 
   function screenToTile(screenX, screenY) {
     const rect = worldCanvas.getBoundingClientRect();
+    if (window.AOE_VIEWPORT_3D && window.AOE_VIEWPORT_3D.isEnabled()) {
+      const hit = window.AOE_VIEWPORT_3D.screenToTile(screenX, screenY, rect.width, rect.height);
+      if (hit) return hit;
+    }
     const tilePx = getTilePx();
     return {
       tx: camera.x + (screenX - rect.width / 2) / tilePx,
@@ -2701,6 +2771,9 @@ window.AOE_MAP_VIEW = (function () {
     worldCanvas.style.width = `${w}px`;
     worldCanvas.style.height = `${h}px`;
     worldCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (window.AOE_VIEWPORT_3D) {
+      window.AOE_VIEWPORT_3D.resize(w, h, dynRes.scale);
+    }
   }
 
   function updateFogButton() {
@@ -3295,7 +3368,7 @@ window.AOE_MAP_VIEW = (function () {
 
     const _tDraw0 = performance.now();
     if (_prof) _prof.hudMinimapRebuildMs = _tDraw0 - _tHud0;
-    drawWorld();
+    drawWorld(dt);
     const _tMm0 = _prof ? performance.now() : 0;
     drawMinimap();
     const _tEnd = performance.now();
@@ -3308,12 +3381,58 @@ window.AOE_MAP_VIEW = (function () {
     rafId = requestAnimationFrame(tickFrame);
   }
 
-  function drawWorld() {
+  function drawWorld(dt = 0.016) {
     const viewW = window.innerWidth;
     const viewH = window.innerHeight;
     const tilePx = getTilePx();
 
-    // Delegate to 2.5D Chunked + Sprite-Atlas + Pooled-FX World Renderer
+    // Primary WebGL2 3D Engine Path (with transparent 2D overlay for box-select rectangle)
+    if (window.AOE_VIEWPORT_3D && window.AOE_VIEWPORT_3D.isEnabled()) {
+      let placementGhost = null;
+      const activePlaceType = placingBuildingType || (relocatingBuildingId && SIM.getBuildingById(sim, relocatingBuildingId)?.type);
+      if (activePlaceType && hoverWorld && hoverWorld.valid) {
+        const snapped = SIM.snapBuildingPos(hoverWorld.x, hoverWorld.y, activePlaceType);
+        const check = SIM.canPlaceBuilding(sim, mySlot, activePlaceType, snapped.x, snapped.y, relocatingBuildingId || null);
+        placementGhost = { active: true, type: activePlaceType, x: snapped.x, y: snapped.y, valid: Boolean(check && check.ok) };
+      }
+
+      const rendered = window.AOE_VIEWPORT_3D.renderFrame({
+        sim,
+        world,
+        camera,
+        fogEnabled,
+        mySlot,
+        placementGhost,
+        dt,
+        prof: window.AOE_PASS_PROF || null,
+      });
+
+      if (rendered) {
+        worldCtx.clearRect(0, 0, viewW, viewH);
+        if (isBoxSelecting && boxStartScreen && boxCurScreen) {
+          const rect = worldCanvas.getBoundingClientRect();
+          const x1 = boxStartScreen.x - rect.left;
+          const y1 = boxStartScreen.y - rect.top;
+          const x2 = boxCurScreen.x - rect.left;
+          const y2 = boxCurScreen.y - rect.top;
+          const bx = Math.min(x1, x2);
+          const by = Math.min(y1, y2);
+          const bw = Math.abs(x2 - x1);
+          const bh = Math.abs(y2 - y1);
+          worldCtx.save();
+          worldCtx.fillStyle = 'rgba(242, 213, 134, 0.16)';
+          worldCtx.strokeStyle = '#f2d586';
+          worldCtx.lineWidth = 1.6;
+          worldCtx.setLineDash([6, 4]);
+          worldCtx.fillRect(bx, by, bw, bh);
+          worldCtx.strokeRect(bx, by, bw, bh);
+          worldCtx.restore();
+        }
+        return;
+      }
+    }
+
+    // Fallback 2.5D Chunked + Sprite-Atlas + Pooled-FX World Renderer
     if (window.AOE_RENDER_WORLD) {
       window.AOE_RENDER_WORLD.drawWorld({
         ctx: worldCtx,
@@ -3478,6 +3597,9 @@ window.AOE_MAP_VIEW = (function () {
     updateHudCounters();
     minimapFullDirty = true;
     rebuildMinimapBuffer(true);
+    if (window.AOE_VIEWPORT_3D) {
+      window.AOE_VIEWPORT_3D.loadWorld(world);
+    }
     resizeCanvas();
     clampCamera();
     startLoop();
@@ -3525,6 +3647,7 @@ window.AOE_MAP_VIEW = (function () {
     cancelPlacement();
     closeBuildMenu();
     stopLoop();
+    if (window.AOE_VIEWPORT_3D) window.AOE_VIEWPORT_3D.dispose();
     clearNetListeners();
     if (netMode !== 'single' && window.AOE_NET) {
       window.AOE_NET.leaveLobby();
@@ -3558,6 +3681,7 @@ window.AOE_MAP_VIEW = (function () {
 
   function markAllChunksDirty() {
     if (window.AOE_RENDER_WORLD) window.AOE_RENDER_WORLD.markAllChunksDirty();
+    if (window.AOE_VIEWPORT_3D) window.AOE_VIEWPORT_3D.markAllDirty();
     markMinimapDirty(true);
   }
 

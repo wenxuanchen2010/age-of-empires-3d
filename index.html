@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="theme-color" content="#14110d" />
-  <title>Age of Empires — Remastered 2.5D</title>
+  <title>Age of Empires 3D — WebGL2 RTS</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%231b1712' stroke='%23f2d586' stroke-width='2'/%3E%3Cpath d='M8 22 L10 12 L14 16 L16 9 L18 16 L22 12 L24 22 Z' fill='%23f2d586'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -325,8 +325,9 @@
     </main>
   </div>
 
-  <!-- Fullscreen 2.5D World Map View -->
+  <!-- Fullscreen 3D WebGL2 / 2.5D World Map View -->
   <div class="game-screen hidden" id="game-screen" aria-label="World Map View">
+    <canvas id="world-3d-canvas" class="world-3d-canvas" aria-hidden="true"></canvas>
     <canvas id="world-canvas" class="world-canvas" inputmode="none" tabindex="-1"></canvas>
 
     <!-- Top-Left HUD: Exit, Audio, Fullscreen, Language & Map Metadata -->
@@ -463,6 +464,14 @@
           <button type="button" class="btn-mini icon" id="btn-zoom-out" aria-label="Zoom out" title="Zoom out (capped at spawn size)">−</button>
           <button type="button" class="btn-mini icon" id="btn-reset-cam" aria-label="Center on start" title="Center on spawning area">◎</button>
           <button type="button" class="btn-mini icon" id="btn-zoom-in" aria-label="Zoom in" title="Zoom in">+</button>
+        </div>
+      </div>
+      <div class="minimap-controls cam3d-row">
+        <button type="button" class="btn-mini active" id="btn-toggle-3d" title="Toggle 3D WebGL2 / 2.5D Renderer">3D</button>
+        <div class="zoom-group" id="cam3d-controls">
+          <button type="button" class="btn-mini icon" id="btn-cam-rot-l" aria-label="Rotate camera left" title="Rotate 3D Camera Left (Q)">↺</button>
+          <button type="button" class="btn-mini icon" id="btn-cam-rot-reset" aria-label="Reset camera north" title="Reset North (R)">N</button>
+          <button type="button" class="btn-mini icon" id="btn-cam-rot-r" aria-label="Rotate camera right" title="Rotate 3D Camera Right (E)">↻</button>
         </div>
       </div>
     </aside>
@@ -826,21 +835,22 @@
     </div>
   </div>
 
-  <script src="js/i18n.js?v=43"></script>
-  <script src="js/audio.js?v=43"></script>
-  <script src="js/fullscreen.js?v=43"></script>
-  <script src="js/data.js?v=43"></script>
-  <script src="js/state.js?v=43"></script>
-  <script src="js/worldGen.js?v=43"></script>
-  <script src="js/aiController.js?v=43"></script>
-  <script src="js/gameSim.js?v=43"></script>
-  <script src="js/vendor/peerjs.min.js?v=43"></script>
-  <script src="js/multiplayer.js?v=43"></script>
-  <script src="js/renderSprites.js?v=43"></script>
-  <script src="js/renderFx.js?v=43"></script>
-  <script src="js/renderWorld.js?v=43"></script>
-  <script src="js/mapView.js?v=43"></script>
-  <script src="js/menu.js?v=43"></script>
-  <script src="js/auditHarness.js?v=43"></script>
+  <script src="js/i18n.js?v=50"></script>
+  <script src="js/audio.js?v=50"></script>
+  <script src="js/fullscreen.js?v=50"></script>
+  <script src="js/data.js?v=50"></script>
+  <script src="js/state.js?v=50"></script>
+  <script src="js/worldGen.js?v=50"></script>
+  <script src="js/aiController.js?v=50"></script>
+  <script src="js/gameSim.js?v=50"></script>
+  <script src="js/vendor/peerjs.min.js?v=50"></script>
+  <script src="js/multiplayer.js?v=50"></script>
+  <script src="js/renderSprites.js?v=50"></script>
+  <script src="js/renderFx.js?v=50"></script>
+  <script src="js/renderWorld.js?v=50"></script>
+  <script type="module" src="js/engine3d/viewport3d.js?v=50"></script>
+  <script src="js/mapView.js?v=50"></script>
+  <script src="js/menu.js?v=50"></script>
+  <script src="js/auditHarness.js?v=50"></script>
 </body>
 </html>

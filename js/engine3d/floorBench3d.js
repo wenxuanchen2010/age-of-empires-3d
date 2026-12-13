@@ -201,7 +201,7 @@ async function runScenario3D(label, mapType, keepForest, renderer, canvas, keepS
   sun.target.position.set(cx, cy, cz);
   sun.castShadow = true;
   const shadowHalf = 40;
-  sun.shadow.mapSize.set(2048, 2048);
+  sun.shadow.mapSize.set(1024, 1024);
   sun.shadow.camera.left = -shadowHalf;
   sun.shadow.camera.right = shadowHalf;
   sun.shadow.camera.top = shadowHalf;
@@ -214,7 +214,7 @@ async function runScenario3D(label, mapType, keepForest, renderer, canvas, keepS
 
   const buildT0 = performance.now();
   const terrain3d = new Terrain3D(scene, world);
-  const flora3d = new Flora3D(scene, world);
+  const flora3d = new Flora3D(scene, world, 'medium');
   const entities3d = new Entities3D(scene, world);
   const buildMs = +(performance.now() - buildT0).toFixed(1);
 
@@ -230,7 +230,8 @@ async function runScenario3D(label, mapType, keepForest, renderer, canvas, keepS
   for (let i = 0; i < 30; i++) {
     await new Promise((r) => requestAnimationFrame(r));
     window.AOE_GAME_SIM.update(sim, 0.016);
-    entities3d.sync(sim, i * 0.016);
+    flora3d.update(i * 0.016, cx, cz);
+    entities3d.sync(sim, i * 0.016, { focusX: cx, focusZ: cz, cullRadius: 68, fogEnabled: false, camYaw: 0 });
     renderer.render(scene, camera);
   }
 
@@ -253,8 +254,8 @@ async function runScenario3D(label, mapType, keepForest, renderer, canvas, keepS
     const s1 = performance.now();
 
     terrain3d.update(tSec);
-    flora3d.update(tSec);
-    entities3d.sync(sim, tSec);
+    flora3d.update(tSec, cx, cz);
+    entities3d.sync(sim, tSec, { focusX: cx, focusZ: cz, cullRadius: 68, fogEnabled: false, camYaw: 0 });
     const s2 = performance.now();
 
     renderer.render(scene, camera);
