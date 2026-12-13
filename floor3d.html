@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Age of Empires 3D — Floor WebGL2 Benchmark</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: #0e141b; font-family: system-ui, sans-serif; }
+    #world-3d-canvas { display: block; width: 100vw; height: 100vh; }
+    #hud-panel {
+      position: fixed; top: 14px; left: 14px; width: 470px; max-height: 92vh; overflow: auto;
+      background: rgba(14, 16, 20, 0.86); border: 1px solid rgba(214, 179, 98, 0.45);
+      border-radius: 10px; padding: 12px 14px; color: #e8e2d2; font-size: 12px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5); z-index: 20;
+    }
+    #hud-title { font-weight: 700; color: #f0c96a; margin-bottom: 6px; letter-spacing: 0.4px; }
+    #floor3d-flag { color: #6ee7b7; font-weight: 700; margin-bottom: 8px; }
+    #floor3d-json { white-space: pre-wrap; font-family: ui-monospace, Consolas, monospace; font-size: 11px; line-height: 1.38; color: #d8dee9; }
+  </style>
+</head>
+<body>
+  <canvas id="world-3d-canvas"></canvas>
+  <div id="hud-panel">
+    <div id="hud-title">FLOOR 3D BENCHMARK · 440×440 · 10 EMPIRES · 800 UNITS (WebGL2 InstancedMesh)</div>
+    <div id="floor3d-flag">INITIALIZING...</div>
+    <pre id="floor3d-json"></pre>
+  </div>
+
+  <!-- Reuse untouched core simulation engine -->
+  <script src="js/data.js"></script>
+  <script src="js/worldGen.js"></script>
+  <script src="js/gameSim.js"></script>
+  <script type="module" src="js/engine3d/floorBench3d.js"></script>
+</body>
+</html>
