@@ -17,6 +17,7 @@ let renderer = null;
 let scene = null;
 let camera3d = null;
 let sunLight = null;
+let rimLight = null;
 let hemiLight = null;
 let terrain3d = null;
 let flora3d = null;
@@ -124,10 +125,10 @@ function ensureRenderer() {
 
   camera3d = new THREE.PerspectiveCamera(42, window.innerWidth / Math.max(1, window.innerHeight), 0.5, 260);
 
-  hemiLight = new THREE.HemisphereLight(0xe6f4ff, 0x4b5c36, 0.88);
+  hemiLight = new THREE.HemisphereLight(0xeef6ff, 0x4b5c36, 0.92);
   scene.add(hemiLight);
 
-  sunLight = new THREE.DirectionalLight(0xfff4d6, 1.55);
+  sunLight = new THREE.DirectionalLight(0xfff4d6, 1.62);
   sunLight.castShadow = true;
   const sHalf = hwTierInfo.tier === 'low' ? 32 : 42;
   sunLight.shadow.mapSize.set(hwTierInfo.shadowSize, hwTierInfo.shadowSize);
@@ -140,6 +141,12 @@ function ensureRenderer() {
   sunLight.shadow.bias = -0.0006;
   scene.add(sunLight);
   scene.add(sunLight.target);
+
+  // Subtle cool-sky rim light so metallic armor, gold & building edges pop against terrain
+  rimLight = new THREE.DirectionalLight(0xcbe2ff, 0.42);
+  rimLight.castShadow = false;
+  scene.add(rimLight);
+  scene.add(rimLight.target);
 
   resize(window.innerWidth, window.innerHeight, 1.0);
   syncCanvasVisibility();
@@ -186,6 +193,11 @@ function updateCameraTransform(cam2d) {
     sunLight.target.position.set(focusX, focusY, focusZ);
     sunLight.target.updateMatrixWorld();
   }
+  if (rimLight) {
+    rimLight.position.set(focusX + 34, focusY + 26, focusZ + 28);
+    rimLight.target.position.set(focusX, focusY, focusZ);
+    rimLight.target.updateMatrixWorld();
+  }
 }
 
 function disposeWorldObjects() {
@@ -210,7 +222,7 @@ function loadWorld(world) {
 
   terrain3d = new Terrain3D(scene, world);
   flora3d = new Flora3D(scene, world, hwTierInfo.tier);
-  entities3d = new Entities3D(scene, world);
+  entities3d = new Entities3D(scene, world, hwTierInfo.tier);
   camYaw = 0;
   targetYaw = 0;
   lastFogEnabled = null;
@@ -302,6 +314,7 @@ function renderFrame(opts) {
     focusX: camera.x,
     focusZ: camera.y,
     cullRadius,
+    zoom,
     fogEnabled,
     camYaw,
     placementGhost,
@@ -342,6 +355,8 @@ function renderFrame(opts) {
     triangles: renderer.info.render.triangles,
     geometries: renderer.info.memory.geometries,
     textures: renderer.info.memory.textures,
+    lod0Units: entities3d ? entities3d.lod0UnitCount : 0,
+    lod1Units: entities3d ? entities3d.lod1UnitCount : 0,
     camYawDeg: Math.round((camYaw * 180) / Math.PI),
   };
 

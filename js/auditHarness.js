@@ -239,6 +239,8 @@
       const pass95 = p95 <= 16.6 || (wP95 !== null && wP95 <= 16.6);
       const pass99 = p99 <= 22.0 || (wP99 !== null && wP99 <= 22.0);
 
+      const s3d = window.AOE_3D_STATS || null;
+      const passCalls = !s3d || s3d.drawCalls <= 95;
       const results = {
         frames: SAMPLES,
         unitsInitial: 600,
@@ -255,7 +257,13 @@
         drawP50Ms: dP50 !== null ? Number(dP50.toFixed(2)) : null,
         drawP95Ms: dP95 !== null ? Number(dP95.toFixed(2)) : null,
         drawP99Ms: dP99 !== null ? Number(dP99.toFixed(2)) : null,
-        pass: pass50 && pass95 && pass99,
+        drawCalls3d: s3d ? s3d.drawCalls : null,
+        triangles3d: s3d ? s3d.triangles : null,
+        geometries3d: s3d ? s3d.geometries : null,
+        lod0Units: s3d ? s3d.lod0Units : null,
+        lod1Units: s3d ? s3d.lod1Units : null,
+        tier3d: s3d ? s3d.tier : null,
+        pass: pass50 && pass95 && pass99 && passCalls,
       };
       window.AOE_AUDIT_RESULT = results;
 
@@ -277,9 +285,16 @@
               ? `<span>Canvas Draw Only p50/p95/p99:</span><strong>${results.drawP50Ms}ms / ${results.drawP95Ms}ms / ${results.drawP99Ms}ms</strong>`
               : ''
           }
+          ${
+            s3d
+              ? `<span>WebGL2 Calls / Tris / Geoms:</span><strong>${s3d.drawCalls} calls · ${s3d.triangles.toLocaleString()} tris · ${s3d.geometries} geoms (${s3d.tier})</strong>
+                 <span>Unit LOD Split (LOD0 / LOD1):</span><strong>${s3d.lod0Units || 0} / ${s3d.lod1Units || 0}</strong>`
+              : ''
+          }
           <span>Gate p50 ≤ 10ms:</span>${badge(pass50)}
           <span>Gate p95 ≤ 16.6ms:</span>${badge(pass95)}
           <span>Gate p99 ≤ 22ms:</span>${badge(pass99)}
+          <span>Gate Draw Calls ≤ 95:</span>${badge(passCalls)}
         </div>
         <div style="margin-top:6px;color:#cbd5e1;font-size:11px;">Status: <strong id="audit-done-flag">BENCH_COMPLETE</strong></div>
       `;
@@ -1485,10 +1500,122 @@
     });
   }
 
+  function runShowcase3DAudit() {
+    const SIM = window.AOE_GAME_SIM;
+    const config = make10PlayerConfig('small', 'plains');
+    window.AOE_MAP_VIEW.open(config, { mode: 'single', mySlot: 1, seed: 320320 });
+
+    const sim = window.AOE_ACTIVE_SIM;
+    const world = window.AOE_ACTIVE_WORLD;
+    const p1Base = SIM.getOwnedBuildings(sim, 1, 'base')[0];
+    const cx = p1Base ? p1Base.x : 120;
+    const cy = p1Base ? p1Base.y : 120;
+    flattenPatch(world, cx, cy, 26, 18);
+
+    sim._auditNoGameOver = true;
+    sim.ai = null;
+    sim.buildings = [];
+    sim.units = [];
+    sim.projectiles = [];
+
+    // 13 Distinct 3D Buildings in 2 crisp rows behind center
+    const bTypes = [
+      'base', 'hut', 'farm', 'mine', 'gold_mine', 'training_grounds', 'archery_academy',
+      'horse_field', 'archer_tower', 'cart_grounds', 'agoge', 'elephant_training', 'mosque',
+    ];
+    bTypes.forEach((bt, idx) => {
+      const def = SIM.getBuildingDef(bt);
+      const row = idx < 7 ? 0 : 1;
+      const col = idx < 7 ? idx : idx - 7;
+      const countInRow = row === 0 ? 7 : 6;
+      const bx = cx + (col - (countInRow - 1) / 2) * 4.2;
+      const by = cy - 6.2 + row * 4.5;
+      sim.buildings.push({
+        id: `scb_${idx}`,
+        type: bt,
+        ownerSlot: (idx % 6) + 1,
+        x: bx,
+        y: by,
+        radius: def.radius,
+        hp: def.maxHp,
+        maxHp: def.maxHp,
+        spawnQueue: bt === 'base' ? 1 : 0,
+        isTraining: bt === 'training_grounds' || bt === 'agoge',
+      });
+    });
+
+    // 12 Distinct Articulated 3D Units in foreground (alternating marching & attacking!)
+    const uSpecs = [
+      { type: 'villager', slot: 1, state: 'chopping' },
+      { type: 'miner', slot: 2, state: 'mining_gold' },
+      { type: 'melee', slot: 1, state: 'moving', atk: 0.22 },
+      { type: 'archer', slot: 3, state: 'moving', atk: 0.25 },
+      { type: 'archer', slot: 4, state: 'moving', isMountedArcher: true },
+      { type: 'cavalry', slot: 2, state: 'moving', atk: 0.22 },
+      { type: 'knight', slot: 1, state: 'moving', atk: 0.20 },
+      { type: 'chariot', slot: 5, state: 'moving', atk: 0.22 },
+      { type: 'spartan', slot: 3, state: 'moving', atk: 0.24 },
+      { type: 'elephant_rider', slot: 6, state: 'moving', atk: 0.22 },
+      { type: 'priest', slot: 4, state: 'idle', atk: 0.28 },
+      { type: 'melee', slot: 5, state: 'moving', undead: true, atk: 0.20 },
+    ];
+    const { UNIT_TYPES } = window.AOE_DATA;
+    uSpecs.forEach((us, idx) => {
+      const def = UNIT_TYPES[us.type] || { maxHp: 100 };
+      const ux = cx + (idx - 5.5) * 2.25;
+      const uy = cy + 4.4;
+      sim.units.push({
+        id: `scu_${idx}`,
+        type: us.type,
+        ownerSlot: us.slot,
+        x: ux,
+        y: uy,
+        hp: def.maxHp,
+        maxHp: def.maxHp,
+        state: us.state,
+        facing: 1,
+        moveDest: { x: ux, y: uy + 6 },
+        walkPhase: idx * 0.85,
+        attackAnimTimer: us.atk || 0,
+        hitFlashTimer: idx === 2 || idx === 6 ? 0.14 : 0,
+        isMountedArcher: Boolean(us.isMountedArcher),
+        undead: Boolean(us.undead),
+        undeadTimer: us.undead ? 999 : 0,
+      });
+    });
+
+    // Keep showcase animations continuously looping cleanly
+    setInterval(() => {
+      if (!window.AOE_ACTIVE_SIM) return;
+      for (let i = 0; i < sim.units.length; i++) {
+        const u = sim.units[i];
+        u.hp = u.maxHp;
+        u.x = cx + (i - 5.5) * 2.25;
+        u.y = cy + 4.4;
+        if (uSpecs[i].atk) u.attackAnimTimer = 0.18 + Math.sin(performance.now() * 0.006 + i) * 0.12;
+      }
+    }, 60);
+
+    if (window.AOE_MAP_VIEW && window.AOE_MAP_VIEW.markAllChunksDirty) {
+      window.AOE_MAP_VIEW.markAllChunksDirty();
+    }
+    // Zoom in slightly for crisp 13-building + 12-unit showcase inspection
+    const btnIn = document.getElementById('btn-zoom-in');
+    if (btnIn) btnIn.click();
+
+    const box = createOverlay('ASTRO 3D v3.2.0 · 13 BUILDINGS + 12 UNITS SHOWCASE');
+    const body = box.querySelector('#audit-body');
+    setTimeout(() => {
+      const s3d = window.AOE_3D_STATS || {};
+      body.innerHTML = `<div>13 Sculpted Buildings · 12 Articulated Units · PBR/AO/GPU Rigging</div><div style="margin-top:4px;color:#9ae6b4;"><strong>${s3d.drawCalls || '?'} calls · ${(s3d.triangles || 0).toLocaleString()} tris · ${s3d.geometries || '?'} geoms</strong></div><div style="margin-top:4px;"><strong id="audit-done-flag">SHOWCASE_3D_READY</strong></div>`;
+    }, 600);
+  }
+
   window.addEventListener('load', () => {
     setTimeout(() => {
       if (mode === 'bench') spawnBenchWorld();
       else if (mode === 'floor') runFloorPerfAudit();
+      else if (mode === 'showcase3d') runShowcase3DAudit();
       else if (mode === 'buildings') runBuildingsAudit();
       else if (mode === 'units') runUnitsAudit();
       else if (mode === 'battle') runBattleAudit();

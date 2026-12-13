@@ -2392,9 +2392,39 @@ window.AOE_I18N = (function () {
   function getReleaseNotesHtml(escapeHtml) {
     const RELEASES = [
       {
-        version: 'v3.1.0',
+        version: 'v3.2.0',
         date: '2026-12-13',
         latest: true,
+        tag: { en: 'Living 3D Diorama · GPU Rigging', zh: '灵动 3D 战场 · GPU 骨骼动画', es: '3D Vivo · Animación GPU' },
+        title: {
+          en: 'GPU Vertex-Rigged Troops & Buildings, Per-Vertex PBR/AO Materials, Dual-LOD Units, Biome Micro-Life & Pooled 3D Combat VFX',
+          zh: '全面升级 3D 美术与生机：GPU 顶点骨骼动画、逐顶点 PBR/AO 质感、双级兵种 LOD、微生态草丛与池化 3D 战斗特效',
+          es: 'Tropas y Edificios Animados en GPU, PBR/AO por Vértice, LOD Dual, Micro-Flora y VFX 3D',
+        },
+        items: {
+          en: [
+            '<strong>GPU Vertex-Shader Rigging (0 Extra Draw Calls)</strong>: Every troop now strides, gallops, chops trees, mines gold, swings swords/lances, and rolls spoked chariot wheels in the GPU vertex shader — while Base/Tower banners flutter in the wind and Farm windmill sails spin continuously!',
+            '<strong>Per-Vertex PBR Materials &amp; Baked Contact AO</strong>: Stone and thatch stay matte, steel armor/weapons and gold ingots gleam specularly under a new cool-sky rim light, and Hut windows, Gold Mine furnaces, Priest violet-gold orbs, and Mummy eyes emit warm/mystical glow.',
+            '<strong>Sculpted 13 Buildings &amp; Dual-LOD 12 Units</strong>: Upgraded silhouettes across every building and unit (keep crenellations, timber framing, minecart rails, crossed swords, plumes, flared elephant ears, quivered archers) paired with automatic <code>LOD0 / LOD1</code> distance switching to hold 60 FPS in 600-unit clashes.',
+            '<strong>Living Biome Micro-Life &amp; Pooled 3D Combat VFX</strong>: Added swaying grass tufts, wildflowers, meadow pebbles, and shoreline reeds inside 32×32 distance-culled chunks, plus pooled melee slash arcs, marching footstep dust, impact sparks, arrow trail streaks, Priest conversion light pillars, Mummy spectral auras, and gentle Hut/Smelter chimney smoke.',
+          ],
+          zh: [
+            '<strong>GPU 顶点着色器骨骼动画（0 额外 Draw Call）</strong>：所有步兵/骑兵/战象均实现迈腿奔跑、砍树挥镐、挥剑突刺、罗马战车滚轮转动，主城/箭塔旗帜迎风飘扬，农田风车持续转动！',
+            '<strong>逐顶点 PBR 质感与烘焙环境光遮蔽（AO）</strong>：石材与茅草保持柔和哑光，重甲钢剑与金锭在新增冷色轮廓光下闪烁金属高光，小屋暖窗、金矿熔炉、牧师法球与木乃伊双眼自发光。',
+            '<strong>精雕 13 种建筑 &amp; 双级 LOD 12 种兵种</strong>：全面细化城垛、木梁、矿轨矿车、交叉双剑、头盔羽饰、象耳与箭袋，并引入近景 <code>LOD0</code> / 远景 <code>LOD1</code> 自动切换，600 单位混战依然稳健流畅。',
+            '<strong>微生态草地生机 &amp; 池化 3D 战斗特效</strong>：在 32×32 区块内新增随风摇曳的草丛、野花、卵石与水岸芦苇；新增近战刀光弧、行军尘土、受击火星、箭矢流光、牧师紫金转化光柱、木乃伊青金灵气与小屋袅袅炊烟。',
+          ],
+          es: [
+            '<strong>Animación en Vertex Shader GPU (0 Draw Calls Extra)</strong>: Tropas que marchan, galopan, talan, minan y atacan, carros con ruedas giratorias, estandartes al viento y molinos girando.',
+            '<strong>Materiales PBR/AO por Vértice</strong>: Acero y oro brillantes, piedra mate y ventanas/hornos/orbes emisivos con luz de contorno.',
+            '<strong>13 Edificios Detallados, LOD Dual y VFX 3D</strong>: Micro-flora en 32×32 (hierba, flores, juncos) más arcos de corte, polvo de marcha, chispas, pilares de conversión, auras de momia y humo de chimeneas.',
+          ],
+        },
+      },
+      {
+        version: 'v3.1.0',
+        date: '2026-12-13',
+        latest: false,
         tag: { en: 'Astro 3D · Full Parity', zh: 'Astro 3D · 全面同步', es: 'Astro 3D · Paridad Total' },
         title: {
           en: 'Deathmatch Mode, Game Mode Picker, Direct Building Training, Match Stats, Double-Click Squads & Allied Tribute in 3D',

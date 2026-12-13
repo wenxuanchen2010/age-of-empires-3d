@@ -1,7 +1,9 @@
 /**
- * Stretch 32x32 Cluster InstancedMesh 3D Forest & Berry Bushes with 2-Tier Distance LOD
- * and live incremental cluster rebuild on tree chop / berry harvest / 4s tree regrowth!
- * Cuts dense Forest triangle load by ~75% vs 64x64 single-LOD clusters on integrated GPUs.
+ * Astro 3D v3.2.0 — 32x32 Cluster InstancedMesh 3D Forest, Berry Bushes & Living Biome Micro-Flora:
+ * - Upgraded 3-tier sculpted Pine Trees (LOD0 near / ultra-lean LOD1 far) with GPU wind sway
+ * - Lush Berry Bushes with bright crimson berries
+ * - NEW Biome Micro-Life inside near 32x32 clusters (zero-GC, frustum + distance culled,
+ *   quality-tier scaled): swaying 3D grass tufts, meadow pebbles, wildflower pops & shoreline reeds!
  */
 import * as THREE from '../vendor/three.module.min.js';
 import { mergeGeometries } from '../vendor/BufferGeometryUtils.js';
@@ -9,36 +11,51 @@ import { sampleWorldHeight } from './terrain3d.js';
 
 const CLUSTER_TILES = 32;
 
-function paintGeom(geom, r, g, b) {
+function paintGeom(geom, r, g, b, aoFloor = 0.78) {
   const nonIdx = geom.index ? geom.toNonIndexed() : geom;
   if (nonIdx.attributes.uv) nonIdx.deleteAttribute('uv');
-  const n = nonIdx.attributes.position.count;
+  const pos = nonIdx.attributes.position;
+  const n = pos.count;
+  let minY = Infinity;
+  let maxY = -Infinity;
+  for (let i = 0; i < n; i++) {
+    const y = pos.getY(i);
+    if (y < minY) minY = y;
+    if (y > maxY) maxY = y;
+  }
+  const span = Math.max(0.25, maxY - minY);
   const arr = new Float32Array(n * 3);
   for (let i = 0; i < n; i++) {
-    arr[i * 3] = r;
-    arr[i * 3 + 1] = g;
-    arr[i * 3 + 2] = b;
+    const ao = aoFloor + (1.0 - aoFloor) * Math.max(0, Math.min(1, (pos.getY(i) - minY) / span));
+    arr[i * 3] = Math.min(1, r * ao);
+    arr[i * 3 + 1] = Math.min(1, g * ao);
+    arr[i * 3 + 2] = Math.min(1, b * ao);
   }
   nonIdx.setAttribute('color', new THREE.BufferAttribute(arr, 3));
   if (nonIdx !== geom) geom.dispose();
   return nonIdx;
 }
 
-// LOD0: Crisp 2-tier 3D pine with bark trunk (~32 triangles/tree)
+// LOD0: Sculpted 3-tier stylized pine with bark trunk & sunlit crown (~44 tris/tree)
 function createTreeLOD0() {
   const parts = [];
-  const trunk = new THREE.CylinderGeometry(0.08, 0.14, 0.52, 5);
-  trunk.translate(0, 0.26, 0);
-  parts.push(paintGeom(trunk, 0.34, 0.22, 0.13));
+  const trunk = new THREE.CylinderGeometry(0.08, 0.15, 0.56, 5);
+  trunk.translate(0, 0.28, 0);
+  parts.push(paintGeom(trunk, 0.36, 0.23, 0.13, 0.72));
 
-  const tier1 = new THREE.ConeGeometry(0.48, 0.85, 6);
-  tier1.translate(0, 0.84, 0);
-  parts.push(paintGeom(tier1, 0.16, 0.40, 0.17));
+  const tier1 = new THREE.ConeGeometry(0.50, 0.78, 6);
+  tier1.translate(0, 0.80, 0);
+  parts.push(paintGeom(tier1, 0.15, 0.38, 0.17, 0.76));
 
-  const tier2 = new THREE.ConeGeometry(0.33, 0.72, 6);
-  tier2.rotateY(0.5);
-  tier2.translate(0, 1.32, 0);
-  parts.push(paintGeom(tier2, 0.25, 0.54, 0.21));
+  const tier2 = new THREE.ConeGeometry(0.39, 0.68, 6);
+  tier2.rotateY(0.52);
+  tier2.translate(0, 1.24, 0);
+  parts.push(paintGeom(tier2, 0.22, 0.50, 0.20, 0.82));
+
+  const tier3 = new THREE.ConeGeometry(0.24, 0.52, 5);
+  tier3.rotateY(0.26);
+  tier3.translate(0, 1.62, 0);
+  parts.push(paintGeom(tier3, 0.30, 0.60, 0.23, 0.88));
 
   const merged = mergeGeometries(parts, false);
   parts.forEach((p) => p.dispose());
@@ -46,12 +63,12 @@ function createTreeLOD0() {
   return merged;
 }
 
-// LOD1: Lean mid/far-distance 4-sided pine (8 triangles/tree — 4x faster on Intel UHD!)
+// LOD1: Ultra-lean mid/far-distance 4-sided pine (8 triangles/tree)
 function createTreeLOD1() {
   const parts = [];
-  const cone = new THREE.ConeGeometry(0.46, 1.48, 4);
-  cone.translate(0, 0.92, 0);
-  parts.push(paintGeom(cone, 0.20, 0.46, 0.19));
+  const cone = new THREE.ConeGeometry(0.48, 1.54, 4);
+  cone.translate(0, 0.94, 0);
+  parts.push(paintGeom(cone, 0.21, 0.47, 0.19, 0.78));
   const merged = mergeGeometries(parts, false);
   parts.forEach((p) => p.dispose());
   merged.computeVertexNormals();
@@ -60,27 +77,59 @@ function createTreeLOD1() {
 
 function createBerryGeometry() {
   const parts = [];
-  const bush = new THREE.DodecahedronGeometry(0.36, 0);
-  bush.scale(1.1, 0.72, 1.1);
-  bush.translate(0, 0.22, 0);
-  parts.push(paintGeom(bush, 0.18, 0.44, 0.20));
+  const bush = new THREE.DodecahedronGeometry(0.38, 0);
+  bush.scale(1.12, 0.74, 1.12);
+  bush.translate(0, 0.23, 0);
+  parts.push(paintGeom(bush, 0.18, 0.45, 0.20, 0.75));
 
   const berries = [
-    [0.20, 0.34, 0.14],
-    [-0.18, 0.32, 0.16],
-    [0.05, 0.44, -0.14],
-    [-0.14, 0.28, -0.20],
-    [0.22, 0.26, -0.12],
+    [0.20, 0.36, 0.14],
+    [-0.18, 0.34, 0.16],
+    [0.05, 0.46, -0.14],
+    [-0.15, 0.30, -0.20],
+    [0.23, 0.28, -0.12],
+    [0.02, 0.38, 0.24],
   ];
   for (const [x, y, z] of berries) {
-    const b = new THREE.OctahedronGeometry(0.08, 0);
+    const b = new THREE.OctahedronGeometry(0.085, 0);
     b.translate(x, y, z);
-    parts.push(paintGeom(b, 0.90, 0.14, 0.22));
+    parts.push(paintGeom(b, 0.94, 0.15, 0.22, 0.95));
   }
   const merged = mergeGeometries(parts, false);
   parts.forEach((p) => p.dispose());
   merged.computeVertexNormals();
   return merged;
+}
+
+// Swaying 3-blade stylized grass tuft (6 triangles per tuft — super lightweight!)
+function createGrassTuftGeometry() {
+  const parts = [];
+  const blades = [
+    [-0.10, 0.0, 0.26, -0.22],
+    [0.09, 0.04, 0.32, 0.20],
+    [0.0, -0.09, 0.24, 0.08],
+  ];
+  for (const [bx, bz, bh, tilt] of blades) {
+    const cone = new THREE.ConeGeometry(0.075, bh, 3);
+    cone.rotateZ(tilt);
+    cone.rotateY(bx * 6.0);
+    cone.translate(bx, bh * 0.46, bz);
+    parts.push(paintGeom(cone, 0.44, 0.62, 0.28, 0.72));
+  }
+  const merged = mergeGeometries(parts, false);
+  parts.forEach((p) => p.dispose());
+  merged.computeVertexNormals();
+  return merged;
+}
+
+// Low-poly meadow pebble / wildflower accent (compact 8-tri rock)
+function createPebbleGeometry() {
+  const rock = new THREE.DodecahedronGeometry(0.18, 0);
+  rock.scale(1.25, 0.56, 0.95);
+  rock.translate(0, 0.08, 0);
+  const g = paintGeom(rock, 0.62, 0.60, 0.55, 0.76);
+  g.computeVertexNormals();
+  return g;
 }
 
 export class Flora3D {
@@ -99,6 +148,8 @@ export class Flora3D {
     this.treeGeomLOD0 = createTreeLOD0();
     this.treeGeomLOD1 = createTreeLOD1();
     this.berryGeom = createBerryGeometry();
+    this.tuftGeom = createGrassTuftGeometry();
+    this.pebbleGeom = createPebbleGeometry();
 
     this.treeMat = new THREE.MeshStandardMaterial({
       vertexColors: true,
@@ -115,10 +166,10 @@ export class Flora3D {
           '#include <begin_vertex>',
           `#include <begin_vertex>
            #ifdef USE_INSTANCING
-             float swayW = max(0.0, transformed.y - 0.35);
+             float swayW = max(0.0, transformed.y - 0.10);
              float phase = instanceMatrix[3][0] * 0.37 + instanceMatrix[3][2] * 0.29;
-             transformed.x += sin(uTime * 1.9 + phase) * 0.042 * swayW;
-             transformed.z += cos(uTime * 1.5 + phase) * 0.030 * swayW;
+             transformed.x += sin(uTime * 1.9 + phase) * 0.048 * swayW;
+             transformed.z += cos(uTime * 1.5 + phase) * 0.034 * swayW;
            #endif`
         );
     };
@@ -130,16 +181,13 @@ export class Flora3D {
       flatShading: true,
     });
 
-    // Cluster map: key -> { rx, ry, cx, cz, lod0Mesh, lod1Mesh, berryMesh, count, dirty }
     this.clusters = new Map();
-    this.treeClusters = []; // legacy count compat
+    this.treeClusters = [];
     this._dirtyKeys = new Set();
     this._dummy = new THREE.Object3D();
     this._color = new THREE.Color();
 
-    this.lodDist = qualityTier === 'low' ? 34 : qualityTier === 'medium' ? 46 : 64;
-    this.shadowDist = qualityTier === 'low' ? 28 : qualityTier === 'medium' ? 38 : 54;
-
+    this.setQualityTier(qualityTier);
     this._buildAllClusters();
   }
 
@@ -170,6 +218,8 @@ export class Flora3D {
       if (old.lod0Mesh) this.group.remove(old.lod0Mesh);
       if (old.lod1Mesh) this.group.remove(old.lod1Mesh);
       if (old.berryMesh) this.group.remove(old.berryMesh);
+      if (old.tuftMesh) this.group.remove(old.tuftMesh);
+      if (old.pebbleMesh) this.group.remove(old.pebbleMesh);
       this.clusters.delete(key);
     }
 
@@ -178,6 +228,8 @@ export class Flora3D {
     const height = world.height;
     const trees = world.trees;
     const bushes = world.bushes;
+    const terrain = world.terrain;
+    const goldTileIdx = world.goldTileIndex;
 
     const x0 = rx * CLUSTER_TILES;
     const y0 = ry * CLUSTER_TILES;
@@ -186,22 +238,48 @@ export class Flora3D {
 
     const tCoords = [];
     const bCoords = [];
+    const tuftCoords = [];
+    const pebbleCoords = [];
+
     for (let ty = y0; ty < y1; ty++) {
       const rowOff = ty * width;
       for (let tx = x0; tx < x1; tx++) {
         const idx = rowOff + tx;
-        if (trees[idx]) tCoords.push(tx, ty);
-        if (bushes && bushes[idx]) bCoords.push(tx, ty);
+        if (trees[idx]) {
+          tCoords.push(tx, ty);
+        } else if (bushes && bushes[idx]) {
+          bCoords.push(tx, ty);
+        } else {
+          // Deterministic open-land micro-flora (grass tufts, shoreline reeds, meadow pebbles)
+          const tVal = terrain[idx];
+          // TERRAIN: 0=LAND, 1=HILL, 2=MOUNTAIN, 3=FOREST, 4=RIVER, 5=SWAMP_WATER, 6=SWAMP_MARSH, 7=RIVERBANK
+          if ((tVal === 0 || tVal === 1 || tVal === 6 || tVal === 7) && (!goldTileIdx || goldTileIdx[idx] < 0)) {
+            const h = (((tx * 1664525) ^ (ty * 1013904223) ^ 0x5f3759df) >>> 0) % 1000;
+            // ~5.5% of open tiles get a swaying grass tuft or shoreline reed; ~1.4% get a small pebble/wildflower
+            if (h < (tVal === 6 || tVal === 7 ? 95 : 55)) {
+              tuftCoords.push(tx, ty, tVal);
+            } else if (h >= 986) {
+              pebbleCoords.push(tx, ty, tVal);
+            }
+          }
+        }
       }
     }
 
-    if (tCoords.length === 0 && bCoords.length === 0) return;
+    if (tCoords.length === 0 && bCoords.length === 0 && tuftCoords.length === 0 && pebbleCoords.length === 0) return;
 
     const dummy = this._dummy;
     const colorTmp = this._color;
     let lod0Mesh = null;
     let lod1Mesh = null;
     let berryMesh = null;
+    let tuftMesh = null;
+    let pebbleMesh = null;
+
+    const clusterSphere = new THREE.Sphere(
+      new THREE.Vector3(x0 + CLUSTER_TILES * 0.5, 1.2, y0 + CLUSTER_TILES * 0.5),
+      CLUSTER_TILES * 0.85
+    );
 
     if (tCoords.length > 0) {
       const count = tCoords.length >> 1;
@@ -228,7 +306,7 @@ export class Flora3D {
         const wx = tx + 0.5 + ox;
         const wz = ty + 0.5 + oz;
         const wy = sampleWorldHeight(world, wx, wz);
-        const sc = 0.80 + (h % 35) * 0.011;
+        const sc = 0.82 + (h % 35) * 0.011;
 
         dummy.position.set(wx, wy - 0.04, wz);
         dummy.rotation.set(0, (h % 628) * 0.01, 0);
@@ -237,15 +315,15 @@ export class Flora3D {
         lod0Mesh.setMatrixAt(i, dummy.matrix);
         lod1Mesh.setMatrixAt(i, dummy.matrix);
 
-        const tint = 0.86 + (h % 28) * 0.01;
-        colorTmp.setRGB(tint, tint * (0.96 + (h % 10) * 0.008), tint * 0.92);
+        const tint = 0.85 + (h % 30) * 0.01;
+        colorTmp.setRGB(tint, tint * (0.95 + (h % 12) * 0.008), tint * 0.90);
         lod0Mesh.setColorAt(i, colorTmp);
         lod1Mesh.setColorAt(i, colorTmp);
 
         if (wx < minX) minX = wx;
         if (wx > maxX) maxX = wx;
         if (wy < minY) minY = wy;
-        if (wy + 2.2 > maxY) maxY = wy + 2.2;
+        if (wy + 2.4 > maxY) maxY = wy + 2.4;
         if (wz < minZ) minZ = wz;
         if (wz > maxZ) maxZ = wz;
       }
@@ -281,16 +359,81 @@ export class Flora3D {
         const wy = sampleWorldHeight(world, wx, wz);
         dummy.position.set(wx, wy, wz);
         dummy.rotation.set(0, ((tx * 31 + ty * 17) % 628) * 0.01, 0);
-        dummy.scale.setScalar(0.95);
+        dummy.scale.setScalar(0.98);
         dummy.updateMatrix();
         berryMesh.setMatrixAt(i, dummy.matrix);
       }
       berryMesh.instanceMatrix.needsUpdate = true;
-      berryMesh.boundingSphere = new THREE.Sphere(
-        new THREE.Vector3(x0 + CLUSTER_TILES * 0.5, 1.0, y0 + CLUSTER_TILES * 0.5),
-        CLUSTER_TILES * 0.85
-      );
+      berryMesh.boundingSphere = clusterSphere.clone();
       this.group.add(berryMesh);
+    }
+
+    // Swaying 3D grass tufts & shoreline reeds (distance culled to immediate viewport)
+    if (tuftCoords.length > 0) {
+      const gCount = tuftCoords.length / 3;
+      tuftMesh = new THREE.InstancedMesh(this.tuftGeom, this.treeMat, gCount);
+      tuftMesh.castShadow = false;
+      tuftMesh.receiveShadow = false;
+      tuftMesh.frustumCulled = true;
+      tuftMesh.visible = false;
+      for (let i = 0; i < gCount; i++) {
+        const tx = tuftCoords[i * 3];
+        const ty = tuftCoords[i * 3 + 1];
+        const tVal = tuftCoords[i * 3 + 2];
+        const h = (((tx * 2654435761) ^ (ty * 2246822519)) >>> 0) % 1000;
+        const wx = tx + 0.2 + (h % 60) * 0.01;
+        const wz = ty + 0.2 + ((h >> 3) % 60) * 0.01;
+        const wy = sampleWorldHeight(world, wx, wz);
+        const isReed = tVal === 6 || tVal === 7;
+        const sc = isReed ? 1.15 + (h % 25) * 0.015 : 0.78 + (h % 32) * 0.012;
+        dummy.position.set(wx, wy - 0.02, wz);
+        dummy.rotation.set(0, (h % 628) * 0.01, 0);
+        dummy.scale.set(sc, isReed ? sc * 1.45 : sc, sc);
+        dummy.updateMatrix();
+        tuftMesh.setMatrixAt(i, dummy.matrix);
+
+        if (isReed) {
+          colorTmp.setRGB(0.68, 0.88, 0.56);
+        } else if (h % 9 === 0) {
+          // Occasional golden meadow wildflower tint
+          colorTmp.setRGB(1.15, 1.05, 0.58);
+        } else {
+          const v = 0.84 + (h % 28) * 0.01;
+          colorTmp.setRGB(v * 0.96, v * 1.06, v * 0.88);
+        }
+        tuftMesh.setColorAt(i, colorTmp);
+      }
+      tuftMesh.instanceMatrix.needsUpdate = true;
+      if (tuftMesh.instanceColor) tuftMesh.instanceColor.needsUpdate = true;
+      tuftMesh.boundingSphere = clusterSphere.clone();
+      this.group.add(tuftMesh);
+    }
+
+    // Scattered meadow pebbles/stones
+    if (pebbleCoords.length > 0) {
+      const pCount = pebbleCoords.length / 3;
+      pebbleMesh = new THREE.InstancedMesh(this.pebbleGeom, this.berryMat, pCount);
+      pebbleMesh.castShadow = false;
+      pebbleMesh.receiveShadow = true;
+      pebbleMesh.frustumCulled = true;
+      pebbleMesh.visible = false;
+      for (let i = 0; i < pCount; i++) {
+        const tx = pebbleCoords[i * 3];
+        const ty = pebbleCoords[i * 3 + 1];
+        const h = (((tx * 918273) ^ (ty * 473829)) >>> 0) % 1000;
+        const wx = tx + 0.25 + (h % 50) * 0.01;
+        const wz = ty + 0.25 + ((h >> 3) % 50) * 0.01;
+        const wy = sampleWorldHeight(world, wx, wz);
+        const sc = 0.65 + (h % 45) * 0.014;
+        dummy.position.set(wx, wy - 0.02, wz);
+        dummy.rotation.set(0, (h % 628) * 0.01, 0);
+        dummy.scale.set(sc, sc * 0.85, sc);
+        dummy.updateMatrix();
+        pebbleMesh.setMatrixAt(i, dummy.matrix);
+      }
+      pebbleMesh.instanceMatrix.needsUpdate = true;
+      pebbleMesh.boundingSphere = clusterSphere.clone();
+      this.group.add(pebbleMesh);
     }
 
     this.clusters.set(key, {
@@ -301,6 +444,8 @@ export class Flora3D {
       lod0Mesh,
       lod1Mesh,
       berryMesh,
+      tuftMesh,
+      pebbleMesh,
     });
   }
 
@@ -325,18 +470,16 @@ export class Flora3D {
     this.qualityTier = tier;
     this.lodDist = tier === 'low' ? 30 : tier === 'medium' ? 44 : 62;
     this.shadowDist = tier === 'low' ? 24 : tier === 'medium' ? 34 : 50;
+    this.propDist = tier === 'low' ? 26 : tier === 'medium' ? 38 : 52;
   }
 
-  /**
-   * Distance-driven 2-tier LOD & shadow-casting switch per 32x32 cluster.
-   * Only clusters close to the camera target render full LOD0 + cast shadows!
-   */
   update(timeSec, focusX = 220, focusZ = 220) {
     this.windUniforms.uTime.value = timeSec;
     this.flushDirtyClusters();
 
     const lod2 = this.lodDist * this.lodDist;
     const shd2 = this.shadowDist * this.shadowDist;
+    const prop2 = this.propDist * this.propDist;
     const cull2 = (this.lodDist + 78) * (this.lodDist + 78);
 
     for (const c of this.clusters.values()) {
@@ -360,6 +503,12 @@ export class Flora3D {
       if (c.berryMesh) {
         c.berryMesh.visible = d2 <= lod2 * 1.5;
       }
+      if (c.tuftMesh) {
+        c.tuftMesh.visible = d2 <= prop2;
+      }
+      if (c.pebbleMesh) {
+        c.pebbleMesh.visible = d2 <= prop2;
+      }
     }
   }
 
@@ -367,6 +516,8 @@ export class Flora3D {
     this.treeGeomLOD0.dispose();
     this.treeGeomLOD1.dispose();
     this.berryGeom.dispose();
+    this.tuftGeom.dispose();
+    this.pebbleGeom.dispose();
     this.treeMat.dispose();
     this.berryMat.dispose();
     this.scene.remove(this.group);
