@@ -441,6 +441,8 @@ window.AOE_I18N = (function () {
       err_need_gold: 'Need {n} Gold',
       err_unexplored: 'Unexplored area',
       err_blocked_terrain: 'Cannot build on water or mountain',
+      err_uneven_altitude: 'Must build on flat ground (same altitude)',
+      alt_short: 'Alt {n}',
       err_blocked_gold: 'Cannot build on a Gold Mountain',
       err_overlap: 'Overlaps another building',
       err_pop_cap_reached: 'Population cap reached ({cap})',
@@ -871,6 +873,8 @@ window.AOE_I18N = (function () {
       err_need_gold: '需要 {n} 金子',
       err_unexplored: '未探索区域无法建造',
       err_blocked_terrain: '无法在水域或山脉上建造',
+      err_uneven_altitude: '必须在同一海拔平地建造',
+      alt_short: '海拔 {n}',
       err_blocked_gold: '无法在金山上建造建筑',
       err_overlap: '与已有建筑重叠',
       err_pop_cap_reached: '已达到人口上限（{cap}）',
@@ -1300,6 +1304,8 @@ window.AOE_I18N = (function () {
       err_need_gold: 'Necesitas {n} Oro',
       err_unexplored: 'Zona inexplorada',
       err_blocked_terrain: 'No se puede construir en agua o montaña',
+      err_uneven_altitude: 'Debe construirse al mismo nivel de altitud',
+      alt_short: 'Alt. {n}',
       err_blocked_gold: 'No se puede construir sobre Montaña de Oro',
       err_overlap: 'Se superpone con otro edificio',
       err_pop_cap_reached: 'Límite de población alcanzado ({cap})',
@@ -2392,9 +2398,37 @@ window.AOE_I18N = (function () {
   function getReleaseNotesHtml(escapeHtml) {
     const RELEASES = [
       {
-        version: 'v3.3.0',
+        version: 'v3.4.0',
         date: '2026-12-13',
         latest: true,
+        tag: { en: 'Training Bars · 3D Preview · Flat Build', zh: '训练进度条 · 3D 预览 · 平地建造', es: 'Progreso · Vista Previa 3D · Altitud' },
+        title: {
+          en: 'Live Villager/Troop Training Progress Bars, Full 3D Building Placement Preview & Same-Altitude Building Rule',
+          zh: '新增村民/兵种训练进度条、全 3D 建筑选址实体预览与同海拔平地建造规则',
+          es: 'Barras de Entrenamiento en Vivo, Vista Previa 3D de Edificios y Regla de Misma Altitud',
+        },
+        items: {
+          en: [
+            '<strong>Villager &amp; Troop Training Progress Bars</strong>: Bases spawning villagers display a crisp gold progress bar (<code>Villager 64%</code> + queue count) and military buildings / Gold Mines training troops or Miners display a bright cyan progress bar (e.g., <code>Knight 48%</code>, <code>Melee 75%</code>) right above the building in both 3D and 2D modes.',
+            '<strong>Full 3D Building Placement Preview</strong>: Fixed the 3D placement snap coordinates and upgraded the preview to render the exact translucent 3D model silhouette of the selected building + a crisp 2×2 / 4×4 tile footprint grid and live status tooltip (green when valid, red with exact reason when blocked).',
+            '<strong>Same-Altitude Building Rule</strong>: Buildings can now only be placed on flat terrain where every tile in the building footprint shares the exact same elevation level (both human players and AI follow this rule cleanly).',
+          ],
+          zh: [
+            '<strong>村民与兵种训练进度条</strong>：基地训练村民时上方实时显示金色进度条（含百分比与排队数量），兵营/马场/箭术学院/金矿场等训练士兵或矿工时上方实时显示亮青色进度条与兵种名称（3D 与 2D 模式全覆盖）。',
+            '<strong>全 3D 建筑选址实体预览</strong>：修复了 3D 建造网格对齐问题，选址时实时显示该建筑的真实半透明 3D 模型轮廓、精确 2×2 / 4×4 占格边框及浮动提示条（绿色可建 / 红色标明不可建原因）。',
+            '<strong>同海拔平地建造规则</strong>：所有建筑占地范围内的每一个格子必须处于同一海拔高度（斜坡或跨海拔无法建造，玩家与 AI 均统一遵守）。',
+          ],
+          es: [
+            '<strong>Barras de Progreso de Entrenamiento</strong>: Muestra barras en vivo con nombre y porcentaje sobre Bases (aldeanos en dorado) y edificios militares/minas de oro (tropas en cian) en 3D y 2D.',
+            '<strong>Vista Previa 3D Real del Edificio</strong>: Silueta 3D translúcida exacta del edificio elegido + cuadrícula 2×2 / 4×4 en el terreno y etiqueta de estado (verde válido / rojo bloqueado).',
+            '<strong>Construcción a la Misma Altitud</strong>: Todas las casillas de un edificio deben compartir exactamente la misma elevación.',
+          ],
+        },
+      },
+      {
+        version: 'v3.3.0',
+        date: '2026-12-13',
+        latest: false,
         tag: { en: 'Age of Empires PBR Textures', zh: '帝国时代 PBR 材质贴图', es: 'Texturas PBR Age of Empires' },
         title: {
           en: 'Procedural Age of Empires PBR Texture & Normal-Map Pipeline Across Terrain, Water, All 13 Buildings, 12 Units & Foliage',

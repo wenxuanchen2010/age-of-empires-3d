@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file.
 
+## [v3.4.0] - 2026-12-13
+### Added & Improved
+- **Live Villager & Troop Training Progress Bars (`js/mapView.js`, `js/renderWorld.js`, `js/engine3d/entities3d.js`)**: Active Bases spawning villagers now render a crisp gold progress bar (`Villager XX%` + queue count) and military buildings / Gold Mines training troops or Miners render a bright cyan progress bar (`<Unit> XX%`) right above the building in both 3D WebGL2 and 2D modes. Also fixed 3D construction-rise scaling (`buildProgress / buildDuration`).
+- **Full 3D Building Placement Preview (`js/mapView.js`, `js/engine3d/entities3d.js`)**: Fixed inverted `SIM.snapBuildingPos` arguments that hid the 3D ghost preview, and upgraded the preview to render the exact translucent 3D building silhouette + a 2×2 / 4×4 tile footprint grid and floating status pill (green valid with altitude badge, or crimson with exact block reason).
+- **Same-Altitude Flat Ground Building Rule (`js/gameSim.js`, `js/i18n.js`)**: Updated `SIM.canPlaceBuilding` (and Deathmatch initial Hut placement) so every tile inside a building's footprint must share the exact same `world.elevation` level, rejecting slopes/uneven terrain cleanly for both players and AI (`Must build on flat ground (same altitude)`).
+
 ## [v3.3.0] - 2026-12-13
 ### Added — Age of Empires PBR Texture & Normal-Map Pipeline (Lift Tier)
 - **Procedural PBR Albedo & Sobel Normal Atlas Generator (`js/engine3d/textures3d.js`)**: Zero-download singleton texture baker generating seamless, mipmapped, anisotropic-filtered 2×2 terrain atlases (Meadow Grass, Forest Floor Dirt, Stratified Cliff Rock, Riverbank Sand), 4×2 medieval architecture/unit detail + normal atlases (Ashlar Castle Masonry, Oak Timber Planks, Woven Golden Thatch, Overlapping Roof Shingles, Veined Classical Marble, Woven Banner Linen, Hammered Steel/Bronze Armor, Fractured Mineral Rock), and an evergreen pine-needle foliage map.

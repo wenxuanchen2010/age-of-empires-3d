@@ -252,18 +252,62 @@ export class Entities3D {
     this.auraMesh.visible = false;
     this.group.add(this.auraMesh);
 
-    // 3D Building Placement Ghost Preview
-    const ghostGeom = new THREE.BoxGeometry(2.0, 1.4, 2.0);
-    ghostGeom.translate(0, 0.7, 0);
-    this.ghostMat = new THREE.MeshBasicMaterial({
+    // 3D Building Placement Preview Group:
+    // Exact sculpted 3D building silhouette hologram + ground tile footprint pad + crisp tile grid border!
+    this.ghostGroup = new THREE.Group();
+    this.ghostGroup.visible = false;
+
+    this.ghostFallbackGeom = new THREE.BoxGeometry(1.9, 1.4, 1.9);
+    this.ghostFallbackGeom.translate(0, 0.7, 0);
+    this.ghostMat = new THREE.MeshStandardMaterial({
       color: 0x4ade80,
+      emissive: 0x22c55e,
+      emissiveIntensity: 0.45,
+      roughness: 0.45,
+      metalness: 0.15,
       transparent: true,
-      opacity: 0.42,
+      opacity: 0.58,
       depthWrite: false,
     });
-    this.ghostMesh = new THREE.Mesh(ghostGeom, this.ghostMat);
-    this.ghostMesh.visible = false;
-    this.group.add(this.ghostMesh);
+    this.ghostMesh = new THREE.Mesh(this.ghostFallbackGeom, this.ghostMat);
+    this.ghostGroup.add(this.ghostMesh);
+
+    const padGeom = new THREE.PlaneGeometry(1.0, 1.0);
+    padGeom.rotateX(-Math.PI / 2);
+    this.ghostPadMat = new THREE.MeshBasicMaterial({
+      color: 0x4ade80,
+      transparent: true,
+      opacity: 0.28,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+    });
+    this.ghostPadMesh = new THREE.Mesh(padGeom, this.ghostPadMat);
+    this.ghostPadMesh.position.y = 0.06;
+    this.ghostGroup.add(this.ghostPadMesh);
+
+    // Crisp outer border + 2x2 tile grid crosshair showing exact tiles occupied
+    const borderPts = new Float32Array([
+      -0.5, 0, -0.5,  0.5, 0, -0.5,
+       0.5, 0, -0.5,  0.5, 0,  0.5,
+       0.5, 0,  0.5, -0.5, 0,  0.5,
+      -0.5, 0,  0.5, -0.5, 0, -0.5,
+       0.0, 0, -0.5,  0.0, 0,  0.5,
+      -0.5, 0,  0.0,  0.5, 0,  0.0,
+    ]);
+    const borderGeom = new THREE.BufferGeometry();
+    borderGeom.setAttribute('position', new THREE.BufferAttribute(borderPts, 3));
+    this.ghostBorderMat = new THREE.LineBasicMaterial({
+      color: 0x86efac,
+      transparent: true,
+      opacity: 0.95,
+      depthWrite: false,
+    });
+    this.ghostBorderLines = new THREE.LineSegments(borderGeom, this.ghostBorderMat);
+    this.ghostBorderLines.position.y = 0.09;
+    this.ghostGroup.add(this.ghostBorderLines);
+
+    this._ghostCurrentType = null;
+    this.group.add(this.ghostGroup);
 
     // Scratch objects (ZERO per-frame GC allocations!)
     this._dummy = new THREE.Object3D();
@@ -273,9 +317,13 @@ export class Entities3D {
     this._unitCounts = {};
     this._unitCountsLOD1 = {};
     this._squadSet = new Set();
+    this._trainingByBuilding = new Map();
     this._hpGreen = new THREE.Color(0x4ade80);
     this._hpAmber = new THREE.Color(0xfacc15);
     this._hpRed = new THREE.Color(0xf87171);
+    this._progTrainCyan = new THREE.Color(0x38bdf8);
+    this._progVillagerGold = new THREE.Color(0xfacc15);
+    this._progBuildGreen = new THREE.Color(0x34d399);
     this._fxFire = new THREE.Color(0xff6b1a);
     this._fxSmoke = new THREE.Color(0x555b64);
     this._fxChimney = new THREE.Color(0xd8dde4);
@@ -369,8 +417,20 @@ export class Entities3D {
     let sparkIdx = 0;
     let auraIdx = 0;
 
-    // 1. Buildings (sculpted LOD0 + GPU flag/windmill animation + town chimney smoke + training pulse + fire)
+    // Pre-index active troop/miner training progress per building (zero per-frame allocations)
+    this._trainingByBuilding.clear();
+    const unitsAll = sim.units || [];
+    for (let i = 0; i < unitsAll.length; i++) {
+      const u = unitsAll[i];
+      if (u && u.hp > 0 && u.state === 'training' && u.targetBuildingId && u.trainDuration > 0) {
+        const pct = Math.max(0.02, Math.min(1.0, (u.trainTimer || 0) / u.trainDuration));
+        this._trainingByBuilding.set(u.targetBuildingId, pct);
+      }
+    }
+
+    // 1. Buildings (sculpted LOD0 + GPU flag/windmill animation + town chimney smoke + training progress bars + fire)
     const bldgs = sim.buildings || [];
+    const baseSpawnTime = (window.AOE_GAME_SIM && window.AOE_GAME_SIM.BASE_VILLAGER_SPAWN_TIME) || 5.0;
     for (let i = 0; i < bldgs.length; i++) {
       const b = bldgs[i];
       if (!b || b.hp <= 0) continue;
@@ -390,9 +450,10 @@ export class Entities3D {
       if (idx >= mesh.instanceMatrix.count) continue;
 
       const cy = sampleWorldHeight(world, b.x, b.y);
-      const buildScaleY = b.underConstruction
-        ? Math.max(0.24, 1 - (b.buildRemaining || 0) / Math.max(1, b.buildTotal || 10))
+      const buildPct = b.underConstruction
+        ? Math.max(0, Math.min(1, (b.buildProgress || 0) / Math.max(1, b.buildDuration || 10)))
         : 1.0;
+      const buildScaleY = b.underConstruction ? Math.max(0.24, 0.24 + buildPct * 0.76) : 1.0;
 
       dummy.position.set(b.x, cy - 0.04, b.y);
       dummy.rotation.set(0, 0, 0);
@@ -402,9 +463,12 @@ export class Entities3D {
       mesh.setColorAt(idx, this._getSlotColor(players, b.ownerSlot));
 
       const hpRatio = b.hp / Math.max(1, b.maxHp);
+      const trainPct = this._trainingByBuilding.has(b.id) ? this._trainingByBuilding.get(b.id) : -1;
+      const isBaseSpawning = !b.underConstruction && b.type === 'base' && (b.spawnQueue || 0) > 0;
       const isProducing = Boolean(
         !b.underConstruction &&
-        ((b.spawnQueue && b.spawnQueue > 0) ||
+        (isBaseSpawning ||
+          trainPct >= 0 ||
           (b.spawnOrders && b.spawnOrders.length > 0) ||
           b.isTraining ||
           b.activeWorkerId)
@@ -458,21 +522,45 @@ export class Entities3D {
         dustIdx++;
       }
 
-      if ((hpRatio < 0.99 || isSel || b.underConstruction) && hpIdx < this.hpBgMesh.instanceMatrix.count) {
-        const barH = b.type === 'base' ? 4.8 : b.type === 'archer_tower' ? 4.1 : 2.6;
-        const barW = b.type === 'base' ? 2.6 : 1.5;
-        dummy.position.set(b.x, cy + barH, b.y);
+      const barH = b.type === 'base' ? 4.8 : b.type === 'archer_tower' ? 4.1 : 2.6;
+      const barW = b.type === 'base' ? 2.6 : 1.65;
+      let nextBarY = cy + barH;
+
+      // Building HP bar (when damaged or selected)
+      if ((hpRatio < 0.99 || isSel) && !b.underConstruction && hpIdx < this.hpBgMesh.instanceMatrix.count) {
+        dummy.position.set(b.x, nextBarY, b.y);
         dummy.rotation.set(-0.55, camYaw, 0);
         dummy.scale.set(barW, 1.1, 1);
         dummy.updateMatrix();
         this.hpBgMesh.setMatrixAt(hpIdx, dummy.matrix);
 
         const fillW = Math.max(0.05, barW * hpRatio);
-        dummy.position.set(b.x, cy + barH + 0.01, b.y);
+        dummy.position.set(b.x, nextBarY + 0.01, b.y);
         dummy.scale.set(fillW, 0.82, 1);
         dummy.updateMatrix();
         this.hpFillMesh.setMatrixAt(hpIdx, dummy.matrix);
         this.hpFillMesh.setColorAt(hpIdx, hpRatio > 0.55 ? this._hpGreen : hpRatio > 0.28 ? this._hpAmber : this._hpRed);
+        hpIdx++;
+        nextBarY += 0.34;
+      }
+
+      // Construction Progress Bar in 3D (training/spawn progress uses crisp HUD-overlay bars in mapView.js!)
+      if (b.underConstruction && hpIdx < this.hpBgMesh.instanceMatrix.count) {
+        const progPct = Math.max(0.04, buildPct);
+        dummy.position.set(b.x, nextBarY, b.y);
+        dummy.rotation.set(-0.55, camYaw, 0);
+        dummy.scale.set(barW, 1.22, 1);
+        dummy.updateMatrix();
+        this.hpBgMesh.setMatrixAt(hpIdx, dummy.matrix);
+
+        const fillW = Math.max(0.06, barW * progPct);
+        const shiftX = -0.5 * (barW - fillW) * Math.cos(camYaw);
+        const shiftZ = 0.5 * (barW - fillW) * Math.sin(camYaw);
+        dummy.position.set(b.x + shiftX, nextBarY + 0.012, b.y + shiftZ);
+        dummy.scale.set(fillW, 0.92, 1);
+        dummy.updateMatrix();
+        this.hpFillMesh.setMatrixAt(hpIdx, dummy.matrix);
+        this.hpFillMesh.setColorAt(hpIdx, this._progBuildGreen);
         hpIdx++;
       }
 
@@ -791,17 +879,34 @@ export class Entities3D {
     flushPool(this.sparkMesh, sparkIdx, true);
     flushPool(this.auraMesh, auraIdx, true);
 
-    // 4. 3D Building Placement Ghost
+    // 4. 3D Building Placement Preview (Exact 3D Building Silhouette + Footprint Tile Grid)
     const ghost = opts && opts.placementGhost;
-    if (ghost && ghost.active) {
+    if (ghost && ghost.active && Number.isFinite(ghost.x) && Number.isFinite(ghost.y)) {
       const gy = sampleWorldHeight(world, ghost.x, ghost.y);
-      const sz = ghost.type === 'base' ? 1.85 : 1.0;
-      this.ghostMesh.visible = true;
-      this.ghostMesh.position.set(ghost.x, gy + 0.04, ghost.y);
-      this.ghostMesh.scale.set(sz, sz, sz);
-      this.ghostMat.color.setHex(ghost.valid ? 0x4ade80 : 0xf87171);
+      const bKey = this.bldgMeshes[ghost.type] ? ghost.type : null;
+      if (this._ghostCurrentType !== ghost.type) {
+        this._ghostCurrentType = ghost.type;
+        this.ghostMesh.geometry = bKey ? this.bldgMeshes[bKey].geometry : this.ghostFallbackGeom;
+      }
+      const fpSize = ghost.type === 'base' ? 4.0 : 2.0;
+      const pulse = 0.48 + Math.sin(timeSec * 6.0) * 0.10;
+      this.ghostGroup.visible = true;
+      this.ghostGroup.position.set(ghost.x, gy - 0.02, ghost.y);
+      this.ghostMesh.scale.set(1, 1, 1);
+      this.ghostPadMesh.scale.set(fpSize, 1, fpSize);
+      this.ghostBorderLines.scale.set(fpSize, 1, fpSize);
+
+      const mainHex = ghost.valid ? 0x4ade80 : 0xf87171;
+      const emHex = ghost.valid ? 0x16a34a : 0xdc2626;
+      const lineHex = ghost.valid ? 0x86efac : 0xfca5a5;
+      this.ghostMat.color.setHex(mainHex);
+      this.ghostMat.emissive.setHex(emHex);
+      this.ghostMat.opacity = pulse + 0.12;
+      this.ghostPadMat.color.setHex(mainHex);
+      this.ghostPadMat.opacity = ghost.valid ? 0.28 : 0.34;
+      this.ghostBorderMat.color.setHex(lineHex);
     } else {
-      this.ghostMesh.visible = false;
+      this.ghostGroup.visible = false;
     }
   }
 
@@ -822,12 +927,17 @@ export class Entities3D {
       this.dustMesh,
       this.sparkMesh,
       this.auraMesh,
-      this.ghostMesh,
     ];
     for (const p of pools) {
       p.geometry.dispose();
       p.material.dispose();
     }
+    this.ghostFallbackGeom.dispose();
+    this.ghostMat.dispose();
+    this.ghostPadMesh.geometry.dispose();
+    this.ghostPadMat.dispose();
+    this.ghostBorderLines.geometry.dispose();
+    this.ghostBorderMat.dispose();
     this.scene.remove(this.group);
   }
 }

@@ -4091,14 +4091,30 @@ window.AOE_MAP_VIEW = (function () {
     const viewH = window.innerHeight;
     const tilePx = getTilePx();
 
-    // Primary WebGL2 3D Engine Path (with transparent 2D overlay for box-select rectangle)
+    // Primary WebGL2 3D Engine Path (with transparent 2D overlay for placement tooltip, training bars & box-select)
     if (window.AOE_VIEWPORT_3D && window.AOE_VIEWPORT_3D.isEnabled()) {
       let placementGhost = null;
       const activePlaceType = placingBuildingType || (relocatingBuildingId && SIM.getBuildingById(sim, relocatingBuildingId)?.type);
       if (activePlaceType && hoverWorld && hoverWorld.valid) {
-        const snapped = SIM.snapBuildingPos(hoverWorld.x, hoverWorld.y, activePlaceType);
-        const check = SIM.canPlaceBuilding(sim, mySlot, activePlaceType, snapped.x, snapped.y, relocatingBuildingId || null);
-        placementGhost = { active: true, type: activePlaceType, x: snapped.x, y: snapped.y, valid: Boolean(check && check.ok) };
+        const snapped = SIM.snapBuildingPos(activePlaceType, hoverWorld.x, hoverWorld.y);
+        const check = relocatingBuildingId
+          ? SIM.canPlaceBuilding(sim, mySlot, activePlaceType, snapped.x, snapped.y, {
+              ignoreBuildingId: relocatingBuildingId,
+              skipCostCheck: true,
+              skipVillagerCheck: true,
+            })
+          : SIM.canPlaceBuilding(sim, mySlot, activePlaceType, snapped.x, snapped.y);
+        const gx = Math.max(0, Math.min(world.width - 1, Math.floor(snapped.x)));
+        const gy = Math.max(0, Math.min(world.height - 1, Math.floor(snapped.y)));
+        placementGhost = {
+          active: true,
+          type: activePlaceType,
+          x: snapped.x,
+          y: snapped.y,
+          valid: Boolean(check && check.ok),
+          reason: check && !check.ok ? check.reason || '' : '',
+          elev: world.elevation ? world.elevation[gy * world.width + gx] : 1,
+        };
       }
 
       const rendered = window.AOE_VIEWPORT_3D.renderFrame({
@@ -4114,6 +4130,128 @@ window.AOE_MAP_VIEW = (function () {
 
       if (rendered) {
         worldCtx.clearRect(0, 0, viewW, viewH);
+
+        // A. Crisp Training & Villager-Spawn Progress Bars floating over active 3D buildings
+        const drawOverlayProgressPill = (wx, wy, yOffsetPx, labelText, pct, fillHex) => {
+          const sp = tileToScreen(wx, wy);
+          if (!sp || sp.x < -80 || sp.x > viewW + 80 || sp.y < -60 || sp.y > viewH + 60) return;
+          const clamped = Math.max(0, Math.min(1, pct));
+          const bw = 92;
+          const bh = 22;
+          const px = Math.round(sp.x - bw * 0.5);
+          const py = Math.round(sp.y - yOffsetPx - bh);
+
+          worldCtx.save();
+          worldCtx.fillStyle = 'rgba(14, 12, 9, 0.88)';
+          worldCtx.strokeStyle = 'rgba(242, 213, 134, 0.52)';
+          worldCtx.lineWidth = 1;
+          worldCtx.beginPath();
+          worldCtx.roundRect(px, py, bw, bh, 5);
+          worldCtx.fill();
+          worldCtx.stroke();
+
+          worldCtx.font = '600 10px Inter, system-ui, sans-serif';
+          worldCtx.textAlign = 'center';
+          worldCtx.textBaseline = 'top';
+          worldCtx.fillStyle = '#f5efe2';
+          worldCtx.fillText(labelText, px + bw * 0.5, py + 2.5);
+
+          // Progress bar track + glowing fill
+          const trackX = px + 6;
+          const trackY = py + 15;
+          const trackW = bw - 12;
+          worldCtx.fillStyle = 'rgba(255, 255, 255, 0.16)';
+          worldCtx.fillRect(trackX, trackY, trackW, 4);
+          worldCtx.fillStyle = fillHex;
+          worldCtx.fillRect(trackX, trackY, Math.max(2, trackW * clamped), 4);
+          worldCtx.restore();
+        };
+
+        const bldgs = sim.buildings || [];
+        const units = sim.units || [];
+        const baseSpawnT = SIM.BASE_VILLAGER_SPAWN_TIME || 5.0;
+
+        // 1) Bases currently spawning villagers (or recruiting villagers for direct military training)
+        for (let i = 0; i < bldgs.length; i++) {
+          const b = bldgs[i];
+          if (!b || b.hp <= 0 || b.underConstruction) continue;
+          if (b.type === 'base' && (b.spawnQueue || 0) > 0) {
+            if (fogEnabled && b.ownerSlot !== mySlot) {
+              const gx = Math.max(0, Math.min(world.width - 1, Math.floor(b.x)));
+              const gy = Math.max(0, Math.min(world.height - 1, Math.floor(b.y)));
+              if (!world.explored[gy * world.width + gx]) continue;
+            }
+            const pct = Math.min(1, (b.spawnTimer || 0) / baseSpawnT);
+            const vLbl = I18N ? I18N.unitName('villager') : 'Villager';
+            const qSuffix = b.spawnQueue > 1 ? ` ×${b.spawnQueue}` : '';
+            drawOverlayProgressPill(
+              b.x,
+              b.y,
+              Math.round(52 * Math.min(1.5, camera.zoom || 1)),
+              `${vLbl} ${Math.round(pct * 100)}%${qSuffix}`,
+              pct,
+              '#f6c954'
+            );
+          }
+        }
+
+        // 2) Military buildings / Gold Mines actively training a villager into a troop or Miner
+        for (let i = 0; i < units.length; i++) {
+          const u = units[i];
+          if (!u || u.hp <= 0 || u.state !== 'training' || !u.targetBuildingId || !(u.trainDuration > 0)) continue;
+          const b = SIM.getBuildingById(sim, u.targetBuildingId);
+          if (!b || b.hp <= 0) continue;
+          if (fogEnabled && b.ownerSlot !== mySlot) {
+            const gx = Math.max(0, Math.min(world.width - 1, Math.floor(b.x)));
+            const gy = Math.max(0, Math.min(world.height - 1, Math.floor(b.y)));
+            if (!world.explored[gy * world.width + gx]) continue;
+          }
+          const pct = Math.min(1, (u.trainTimer || 0) / u.trainDuration);
+          const spec = SIM.TRAIN_TASK_MAP && SIM.TRAIN_TASK_MAP[u.assignedTask];
+          const uType = spec ? spec.unitType : 'melee';
+          const isMongolArcher = uType === 'archer' && SIM.getPlayerSocietyId(sim, u.ownerSlot) === 'mongolia';
+          const uLbl = I18N ? I18N.unitName(uType, isMongolArcher) : (UNIT_TYPES[uType]?.name || 'Troop');
+          drawOverlayProgressPill(
+            b.x,
+            b.y,
+            Math.round(38 * Math.min(1.5, camera.zoom || 1)),
+            `${uLbl} ${Math.round(pct * 100)}%`,
+            pct,
+            '#38bdf8'
+          );
+        }
+
+        // B. Live Building Placement Preview Tooltip (shows exact footprint & flat-altitude status)
+        if (placementGhost && placementGhost.active) {
+          const sp = tileToScreen(placementGhost.x, placementGhost.y);
+          if (sp) {
+            const def = SIM.getBuildingDef(placementGhost.type);
+            const bName = I18N ? I18N.buildingName(placementGhost.type) : (def ? def.name : placementGhost.type);
+            const sizeTag = placementGhost.type === 'base' ? '4×4' : '2×2';
+            const tipText = placementGhost.valid
+              ? `✓ ${bName} (${sizeTag} · ${t('alt_short', { n: placementGhost.elev })})`
+              : `✖ ${placementGhost.reason || t('err_blocked_terrain')}`;
+            worldCtx.save();
+            worldCtx.font = '600 11.5px Inter, system-ui, sans-serif';
+            const tw = Math.ceil(worldCtx.measureText(tipText).width) + 18;
+            const th = 24;
+            const tx = Math.max(10, Math.min(viewW - tw - 10, Math.round(sp.x - tw * 0.5)));
+            const ty = Math.max(10, Math.min(viewH - th - 10, Math.round(sp.y + 30)));
+            worldCtx.fillStyle = placementGhost.valid ? 'rgba(13, 38, 25, 0.90)' : 'rgba(56, 16, 16, 0.92)';
+            worldCtx.strokeStyle = placementGhost.valid ? '#4ade80' : '#f87171';
+            worldCtx.lineWidth = 1.4;
+            worldCtx.beginPath();
+            worldCtx.roundRect(tx, ty, tw, th, 6);
+            worldCtx.fill();
+            worldCtx.stroke();
+            worldCtx.textAlign = 'center';
+            worldCtx.textBaseline = 'middle';
+            worldCtx.fillStyle = placementGhost.valid ? '#bbf7d0' : '#fecaca';
+            worldCtx.fillText(tipText, tx + tw * 0.5, ty + th * 0.5 + 0.5);
+            worldCtx.restore();
+          }
+        }
+
         if (isBoxSelecting && boxStartScreen && boxCurScreen) {
           const rect = worldCanvas.getBoundingClientRect();
           const x1 = boxStartScreen.x - rect.left;

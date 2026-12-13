@@ -214,12 +214,16 @@ window.AOE_GAME_SIM = (function () {
       const maxX = Math.floor(hx + hutRadius - 0.01);
       const minY = Math.floor(hy - hutRadius);
       const maxY = Math.floor(hy + hutRadius - 0.01);
+      let expectedElev = null;
       for (let ty = minY; ty <= maxY; ty++) {
         for (let tx = minX; tx <= maxX; tx++) {
           const idx = ty * world.width + tx;
           const t = world.terrain[idx];
           if (t === TERRAIN.MOUNTAIN || t === TERRAIN.RIVER || t === TERRAIN.SWAMP_WATER) return false;
           if (world.goldTileIndex && world.goldTileIndex[idx] >= 0) return false;
+          const elev = world.elevation[idx];
+          if (expectedElev === null) expectedElev = elev;
+          else if (elev !== expectedElev) return false;
         }
       }
       for (let i = 0; i < buildings.length; i++) {
@@ -292,6 +296,15 @@ window.AOE_GAME_SIM = (function () {
           const hy = Math.max(4, Math.min(world.height - 5, Math.round(by + Math.sin(ang) * dist)));
           if (buildings.some((ob) => Math.hypot(ob.x - hx, ob.y - hy) < ob.radius + hutDef.radius + 0.35)) continue;
           clearFootprintTiles(hx, hy, hutDef.radius);
+          // Flatten fallback Hut footprint to uniform altitude so it never sits on a slope
+          const fElev = world.elevation[Math.floor(hy) * world.width + Math.floor(hx)] || 1;
+          for (let fty = Math.floor(hy - hutDef.radius); fty <= Math.floor(hy + hutDef.radius - 0.01); fty++) {
+            for (let ftx = Math.floor(hx - hutDef.radius); ftx <= Math.floor(hx + hutDef.radius - 0.01); ftx++) {
+              if (ftx >= 0 && fty >= 0 && ftx < world.width && fty < world.height) {
+                world.elevation[fty * world.width + ftx] = fElev;
+              }
+            }
+          }
           buildings.push({
             id: `b${nextBuildingId++}`,
             type: 'hut',
@@ -1034,22 +1047,31 @@ window.AOE_GAME_SIM = (function () {
     }
 
     // Check exact footprint tiles under building (for 2x2 non-base: exactly 4 tiles)
+    // Also enforce flat ground: every tile in the footprint must share the same altitude!
     const minX = Math.floor(wx - r);
     const maxX = Math.ceil(wx + r) - 1;
     const minY = Math.floor(wy - r);
     const maxY = Math.ceil(wy + r) - 1;
+    let expectedElev = null;
     for (let y = minY; y <= maxY; y++) {
       for (let x = minX; x <= maxX; x++) {
         if (x < 0 || y < 0 || x >= world.width || y >= world.height) continue;
-        const t = world.terrain[y * world.width + x];
+        const idx = y * world.width + x;
+        const t = world.terrain[idx];
         if (t === TERRAIN.MOUNTAIN || t === TERRAIN.RIVER || t === TERRAIN.SWAMP_WATER) {
           return { ok: false, reason: tr('err_blocked_terrain') };
         }
-        if (world.goldTileIndex && world.goldTileIndex[y * world.width + x] >= 0) {
-          const gm = world.goldMines[world.goldTileIndex[y * world.width + x]];
+        if (world.goldTileIndex && world.goldTileIndex[idx] >= 0) {
+          const gm = world.goldMines[world.goldTileIndex[idx]];
           if (gm && gm.goldRemaining > 0) {
             return { ok: false, reason: tr('err_blocked_gold') };
           }
+        }
+        const elev = world.elevation[idx];
+        if (expectedElev === null) {
+          expectedElev = elev;
+        } else if (elev !== expectedElev) {
+          return { ok: false, reason: tr('err_uneven_altitude') };
         }
       }
     }

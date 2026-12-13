@@ -634,7 +634,7 @@ window.AOE_RENDER_WORLD = (function () {
       ctx.fillText(owner.name, bx, by + half + tilePx * 0.52);
     }
 
-    // 6. Base Villager Spawn Progress Bar
+    // 6. Base Villager Spawn & Military Building Troop Training Progress Bar
     if (b.type === 'base' && b.spawnQueue > 0) {
       const pct = Math.min(1, (b.spawnTimer || 0) / SIM.BASE_VILLAGER_SPAWN_TIME);
       const bw = Math.max(36, half * 1.4);
@@ -643,6 +643,17 @@ window.AOE_RENDER_WORLD = (function () {
       ctx.fillRect(bx - bw / 2 - 1, barY - 1, bw + 2, 7);
       ctx.fillStyle = '#f2d586';
       ctx.fillRect(bx - bw / 2, barY, bw * pct, 5);
+    } else if (!b.underConstruction && busyBuildingSet && busyBuildingSet.has(b.id)) {
+      const trainee = sim.units.find((u) => u && u.hp > 0 && u.state === 'training' && u.targetBuildingId === b.id && u.trainDuration > 0);
+      if (trainee) {
+        const pct = Math.min(1, (trainee.trainTimer || 0) / trainee.trainDuration);
+        const bw = Math.max(36, half * 1.65);
+        const barY = by + half + tilePx * 0.35;
+        ctx.fillStyle = 'rgba(14, 12, 9, 0.88)';
+        ctx.fillRect(bx - bw / 2 - 1, barY - 1, bw + 2, 7);
+        ctx.fillStyle = '#38bdf8';
+        ctx.fillRect(bx - bw / 2, barY, bw * pct, 5);
+      }
     }
 
     // 7. Building HP Bar when damaged
