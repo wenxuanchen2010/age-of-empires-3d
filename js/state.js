@@ -41,6 +41,7 @@ window.AOE_STATE = (function () {
     return {
       playerCount: 4,
       worldSize: 'medium',
+      gameMode: 'classic',
       aiDifficulty: 'medium',
       mapType: 'hills',
       teamMode: false,
@@ -76,6 +77,11 @@ window.AOE_STATE = (function () {
 
   function setWorldSize(sizeId) {
     state.worldSize = sizeId;
+    notify();
+  }
+
+  function setGameMode(modeId) {
+    state.gameMode = modeId === 'deathmatch' ? 'deathmatch' : 'classic';
     notify();
   }
 
@@ -215,6 +221,7 @@ window.AOE_STATE = (function () {
     return {
       playerCount: state.playerCount,
       worldSize: state.worldSize,
+      gameMode: state.gameMode || 'classic',
       aiDifficulty: state.aiDifficulty,
       mapType: state.mapType,
       teamMode: Boolean(state.teamMode),
@@ -227,6 +234,7 @@ window.AOE_STATE = (function () {
     getState,
     setPlayerCount,
     setWorldSize,
+    setGameMode,
     setAiDifficulty,
     setMapType,
     setTeamMode,

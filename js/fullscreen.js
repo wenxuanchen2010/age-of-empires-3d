@@ -87,7 +87,16 @@ window.AOE_FULLSCREEN = (function () {
     const gameScreen = document.getElementById('game-screen');
     if (gameplayShieldActive) {
       clearFocusAndSelection();
-      const keepInteractive = new Set(['game-screen', 'exit-modal', 'game-over-modal', 'net-diag-modal', 'fs-toast', 'audit-overlay']);
+      const keepInteractive = new Set([
+        'game-screen',
+        'exit-modal',
+        'gameover-modal',
+        'game-over-modal',
+        'match-stats-modal',
+        'net-diag-modal',
+        'fs-toast',
+        'audit-overlay',
+      ]);
       Array.from(document.body.children).forEach((el) => {
         if (!el || el === gameScreen || keepInteractive.has(el.id)) return;
         if (el.tagName === 'SCRIPT' || el.tagName === 'STYLE') return;

@@ -31,7 +31,7 @@ export class Entities3D {
 
     const bGeoms = buildAllBuildingGeometries();
     for (const type of BUILDING_TYPES_3D) {
-      const cap = type === 'base' ? 32 : 120;
+      const cap = type === 'base' ? 32 : type === 'hut' ? 300 : 120;
       const m = new THREE.InstancedMesh(bGeoms[type], this.mat, cap);
       m.castShadow = true;
       m.receiveShadow = true;

@@ -2,6 +2,14 @@
 
 All notable changes to this project are documented in this file.
 
+## [v3.1.0] - 2026-12-13
+### Added — Full Feature Parity with Beta v2.9.0–v2.12.0 in WebGL2 3D
+- **Game Mode Selection Button, Picker Modal & Deathmatch Mode (`index.html`, `css/styles.css`, `js/data.js`, `js/state.js`, `js/gameSim.js`, `js/menu.js`, `js/multiplayer.js`, `js/engine3d/entities3d.js`)**: Added the dedicated **Game Mode** button and picker modal in both the Main Menu and Multiplayer Lobby (synced live for up to 10 players) with **Classic** (`1 Base · 2 Villagers · 50 Food`) and **Deathmatch** (`1 Base + 10 completed Huts · 10 Villagers · 1,000 Wood · 2,000 Iron · 1,000 Food · 500 Gold` for every player & AI). Expanded 3D Hut `InstancedMesh` capacity to `300` for massive 10-player Deathmatch towns.
+- **Direct Military Building Training & Unlimited Per-Type Army Scaling (`js/gameSim.js`, `js/mapView.js`)**: Clicking any owned 3D military building now lets you click **Train &lt;Unit&gt;** directly, summoning a villager from your nearest Base who walks over and trains automatically, with hardened occupancy checks, zero per-type caps, and explicit missing-requirement labels.
+- **Post-Game Match Statistics Page & Return-to-Main-Screen Fix (`js/gameSim.js`, `js/mapView.js`, `js/fullscreen.js`)**: Added full match stat tracking and the 4-tab All-Empires Scoreboard (**Overview / Military / Economy / Empire** + MVP cards), and fixed `fullscreen.js` (`gameover-modal` + `match-stats-modal` allowlist) so end-game buttons are always clickable.
+- **Unsquaded-First Double-Click Auto-Squadding (`js/gameSim.js`, `js/mapView.js`)**: Double-clicking or double-tapping any owned 3D unit automatically groups up to **10 unsquaded same-type units** without stealing from saved squads.
+- **Direct Allied Resource Tribute (0% Tax) & Global 50% Damage Balance (`js/data.js`, `js/gameSim.js`, `js/mapView.js`, `css/styles.css`)**: Added the Team Mode **Tribute** drawer for direct tax-free Wood/Iron/Gold/Food transfers between allies and halved all unit, counter, and Archer Tower damage values for longer tactical 3D battles.
+
 ## [v3.0.0] - 2026-12-13
 ### Added — Full WebGL2 3D Engine (Stretch Architecture)
 - **PBR 3D Heightfield Terrain & GPU Fog of War (`js/engine3d/terrain3d.js`)**: Replaced 16px/tile 2D bitmap stretching with chunked 32×32 continuous 3D heightfield meshes, procedural world-space PBR micro-detail splat shaders (grass grain, steep cliff rock strata, wet shorelines, snow peaks), animated reflective 3D water, 4-tile crystalline 3D Gold Mountains, 0.0ms GPU feathered Fog of War `DataTexture`, and iterative heightfield raycasting.

@@ -7,6 +7,7 @@
     MAX_PLAYERS,
     PLAYER_COLORS,
     WORLD_SIZES,
+    GAME_MODES,
     AI_DIFFICULTIES,
     MAP_TYPES,
     SOCIETIES,
@@ -28,6 +29,23 @@
   const elAiDifficulty = document.getElementById('ai-difficulty-selector');
   const elMapType = document.getElementById('map-type-selector');
   const elLaunchMeta = document.getElementById('launch-meta');
+
+  // Game Mode Selection Button & Picker Modal DOM
+  const btnSelectGameMode = document.getElementById('btn-select-gamemode');
+  const elGameModeBtnIcon = document.getElementById('gamemode-btn-icon');
+  const elGameModeBtnName = document.getElementById('gamemode-btn-name');
+  const elGameModeBtnDesc = document.getElementById('gamemode-btn-desc');
+  const btnLobbySelectGameMode = document.getElementById('btn-lobby-select-gamemode');
+  const elLobbyGameModeBtnIcon = document.getElementById('lobby-gamemode-btn-icon');
+  const elLobbyGameModeBtnName = document.getElementById('lobby-gamemode-btn-name');
+  const elLobbyGameModeBtnDesc = document.getElementById('lobby-gamemode-btn-desc');
+  const elLobbyGameModeBtnCta = document.getElementById('lobby-gamemode-btn-cta');
+  const elGameModeModal = document.getElementById('gamemode-modal');
+  const elGameModeCardsGrid = document.getElementById('gamemode-cards-grid');
+  const elGameModeModalHint = document.getElementById('gamemode-modal-hint');
+  const btnCloseGameMode = document.getElementById('btn-close-gamemode');
+  const btnCloseGameModeFooter = document.getElementById('btn-close-gamemode-footer');
+  let gameModeModalContext = 'menu'; // 'menu' | 'lobby'
 
   const btnRandomizeAi = document.getElementById('btn-randomize-ai');
   const btnPickRandomSociety = document.getElementById('btn-pick-random-society');
@@ -105,17 +123,107 @@
   }
 
   function renderHeaderSummary(state) {
+    const modeId = state.gameMode === 'deathmatch' ? 'deathmatch' : 'classic';
+    const modeLabel = I18N && I18N.gameModeLabel ? I18N.gameModeLabel(modeId) : getLabel(GAME_MODES || [], modeId);
     const worldLabel = I18N ? I18N.worldSizeLabel(state.worldSize) : getLabel(WORLD_SIZES, state.worldSize);
     const diffLabel = I18N ? I18N.difficultyLabel(state.aiDifficulty) : getLabel(AI_DIFFICULTIES, state.aiDifficulty);
     const mapLabel = I18N ? I18N.mapTypeLabel(state.mapType) : getLabel(MAP_TYPES, state.mapType);
 
     elHeaderSummary.innerHTML = `
+      <span class="summary-chip${modeId === 'deathmatch' ? ' mode-deathmatch' : ''}">${escapeHtml(t('chip_gamemode'))} <strong>${escapeHtml(modeLabel)}</strong></span>
       <span class="summary-chip">${escapeHtml(t('chip_players'))} <strong>${state.playerCount}</strong></span>
       <span class="summary-chip">${escapeHtml(t('chip_world'))} <strong>${escapeHtml(worldLabel)}</strong></span>
       <span class="summary-chip">${escapeHtml(t('chip_ai'))} <strong>${escapeHtml(diffLabel)}</strong></span>
       <span class="summary-chip">${escapeHtml(t('chip_map'))} <strong>${escapeHtml(mapLabel)}</strong></span>
       ${state.teamMode ? `<span class="summary-chip">${escapeHtml(t('chip_mode'))} <strong>${escapeHtml(t('chip_teams'))}</strong></span>` : ''}
     `;
+  }
+
+  function renderGameModeButton(modeId) {
+    const id = modeId === 'deathmatch' ? 'deathmatch' : 'classic';
+    const isDm = id === 'deathmatch';
+    const label = I18N && I18N.gameModeLabel ? I18N.gameModeLabel(id) : (isDm ? 'Deathmatch' : 'Classic');
+    const desc = I18N && I18N.gameModeDesc ? I18N.gameModeDesc(id) : (isDm ? '10 Huts · 10 Villagers · 1000W · 2000I · 1000F · 500G' : '1 Base · 2 Villagers · 50 Food');
+    if (btnSelectGameMode) {
+      btnSelectGameMode.classList.toggle('is-deathmatch', isDm);
+    }
+    if (elGameModeBtnIcon) elGameModeBtnIcon.textContent = isDm ? '⚔️' : '🏰';
+    if (elGameModeBtnName) elGameModeBtnName.textContent = label;
+    if (elGameModeBtnDesc) elGameModeBtnDesc.textContent = desc;
+  }
+
+  function renderGameModeModal() {
+    if (!elGameModeCardsGrid) return;
+    const isLobby = gameModeModalContext === 'lobby' && currentLobbyState && !elLobbyScreen.classList.contains('hidden');
+    const canEdit = !isLobby || (NET && NET.isHost());
+    const activeMode = isLobby
+      ? (currentLobbyState.gameMode === 'deathmatch' ? 'deathmatch' : 'classic')
+      : (store.getState().gameMode === 'deathmatch' ? 'deathmatch' : 'classic');
+
+    if (elGameModeModalHint) {
+      elGameModeModalHint.textContent = canEdit ? t('codex_footer_hint') : t('host_controls');
+    }
+
+    const modes = GAME_MODES || [
+      { id: 'classic', label: 'Classic', desc: '1 Base · 2 Villagers · 50 Food' },
+      { id: 'deathmatch', label: 'Deathmatch', desc: '10 Huts · 10 Villagers · 1000W · 2000I · 1000F · 500G' },
+    ];
+
+    elGameModeCardsGrid.innerHTML = '';
+    modes.forEach((mode) => {
+      const isDm = mode.id === 'deathmatch';
+      const isActive = activeMode === mode.id;
+      const label = I18N && I18N.gameModeLabel ? I18N.gameModeLabel(mode.id) : mode.label;
+      const tag = I18N && I18N.gameModeTag ? I18N.gameModeTag(mode.id) : (isDm ? 'Instant War' : 'Standard Start');
+      const summary = I18N && I18N.gameModeSummary ? I18N.gameModeSummary(mode.id) : mode.desc;
+      const specs = I18N && I18N.gameModeSpecs ? I18N.gameModeSpecs(mode.id) : [];
+
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = `gamemode-card${isDm ? ' is-deathmatch' : ''}${isActive ? ' active' : ''}`;
+      card.dataset.mode = mode.id;
+      card.setAttribute('role', 'radio');
+      card.setAttribute('aria-checked', String(isActive));
+      card.disabled = !canEdit;
+      card.innerHTML = `
+        <div class="gamemode-card-head">
+          <div class="gamemode-card-title-wrap">
+            <span class="gamemode-card-icon" aria-hidden="true">${isDm ? '⚔️' : '🏰'}</span>
+            <div>
+              <div class="gamemode-card-title">${escapeHtml(label)}</div>
+              <div class="gamemode-card-tag">${escapeHtml(tag)}</div>
+            </div>
+          </div>
+          ${isActive ? `<span class="gamemode-selected-pill">✓ ${escapeHtml(t('selected_badge'))}</span>` : ''}
+        </div>
+        <p class="gamemode-card-summary">${escapeHtml(summary)}</p>
+        <div class="gamemode-specs-grid">
+          ${specs.map((sp) => `<div class="gamemode-spec-pill">${sp}</div>`).join('')}
+        </div>
+      `;
+      card.addEventListener('click', () => {
+        if (!canEdit) return;
+        if (isLobby) {
+          if (NET && NET.isHost()) NET.updateSettings({ gameMode: mode.id });
+        } else {
+          store.setGameMode(mode.id);
+        }
+        closeGameModeModal();
+      });
+      elGameModeCardsGrid.appendChild(card);
+    });
+  }
+
+  function openGameModeModal(context = 'menu') {
+    if (!elGameModeModal) return;
+    gameModeModalContext = context;
+    renderGameModeModal();
+    elGameModeModal.classList.remove('hidden');
+  }
+
+  function closeGameModeModal() {
+    if (!elGameModeModal) return;
+    elGameModeModal.classList.add('hidden');
   }
 
   function renderPlayerCount(state) {
@@ -411,7 +519,10 @@
     const diffLabel = I18N.difficultyLabel(state.aiDifficulty);
     const aiCount = state.playerCount - 1;
     const aiText = aiCount === 0 ? t('solo_exploration') : t('ai_count_label', { n: aiCount, diff: diffLabel });
-    const modeNote = state.teamMode ? t('mode_team_suffix') : '';
+    const gameModeBadge = state.gameMode === 'deathmatch'
+      ? ` · <strong>${escapeHtml(I18N && I18N.gameModeLabel ? I18N.gameModeLabel('deathmatch') : 'Deathmatch')}</strong>`
+      : '';
+    const modeNote = `${gameModeBadge}${state.teamMode ? t('mode_team_suffix') : ''}`;
 
     elLaunchMeta.innerHTML = t('launch_summary', {
       name: p1Name,
@@ -425,6 +536,7 @@
 
   function renderAll(state) {
     renderHeaderSummary(state);
+    renderGameModeButton(state.gameMode);
     renderPlayerCount(state);
     renderPlayerRoster(state);
     renderSocietiesGrid(state);
@@ -432,6 +544,9 @@
     renderAiDifficulty(state);
     renderMapTypes(state);
     renderLaunchMeta(state);
+    if (elGameModeModal && !elGameModeModal.classList.contains('hidden') && gameModeModalContext === 'menu') {
+      renderGameModeModal();
+    }
   }
 
   function startMatch() {
@@ -941,6 +1056,7 @@
     return {
       playerCount: resolvedPlayers.length,
       worldSize: lobby.worldSize,
+      gameMode: lobby.gameMode === 'deathmatch' ? 'deathmatch' : 'classic',
       aiDifficulty: lobby.aiDifficulty,
       mapType: lobby.mapType,
       teamMode: Boolean(lobby.teamMode),
@@ -1201,6 +1317,26 @@
       elLobbyCountSelector.appendChild(btn);
     }
 
+    // Game Mode button in Lobby
+    const lobbyModeId = lobby.gameMode === 'deathmatch' ? 'deathmatch' : 'classic';
+    const lobbyIsDm = lobbyModeId === 'deathmatch';
+    if (btnLobbySelectGameMode) {
+      btnLobbySelectGameMode.classList.toggle('is-deathmatch', lobbyIsDm);
+    }
+    if (elLobbyGameModeBtnIcon) elLobbyGameModeBtnIcon.textContent = lobbyIsDm ? '⚔️' : '🏰';
+    if (elLobbyGameModeBtnName) {
+      elLobbyGameModeBtnName.textContent = I18N && I18N.gameModeLabel ? I18N.gameModeLabel(lobbyModeId) : (lobbyIsDm ? 'Deathmatch' : 'Classic');
+    }
+    if (elLobbyGameModeBtnDesc) {
+      elLobbyGameModeBtnDesc.textContent = I18N && I18N.gameModeDesc ? I18N.gameModeDesc(lobbyModeId) : '';
+    }
+    if (elLobbyGameModeBtnCta) {
+      elLobbyGameModeBtnCta.textContent = isHost ? t('select_gamemode_cta') : t('view_gamemode_cta');
+    }
+    if (elGameModeModal && !elGameModeModal.classList.contains('hidden') && gameModeModalContext === 'lobby') {
+      renderGameModeModal();
+    }
+
     // World Size
     elLobbyWorldSize.innerHTML = '';
     WORLD_SIZES.forEach((size) => {
@@ -1273,7 +1409,10 @@
     const mapLabel = I18N.mapTypeLabel(lobby.mapType);
     const sizeLabel = I18N.worldSizeLabel(lobby.worldSize);
     const diffLabel = I18N.difficultyLabel(lobby.aiDifficulty);
-    const teamBadgeText = lobby.teamMode ? t('mode_team_suffix') : '';
+    const gmBadgeText = lobbyModeId === 'deathmatch'
+      ? ` · <strong>${escapeHtml(I18N && I18N.gameModeLabel ? I18N.gameModeLabel('deathmatch') : 'Deathmatch')}</strong>`
+      : '';
+    const teamBadgeText = `${gmBadgeText}${lobby.teamMode ? t('mode_team_suffix') : ''}`;
     const humansText =
       lobby.humanCount === 1
         ? t('lobby_summary_humans', { n: lobby.humanCount })
@@ -1331,6 +1470,7 @@
       const res = await NET.createLobby((p1?.name || '').trim() || 'Player 1', {
         playerCount: Math.max(2, st.playerCount),
         worldSize: st.worldSize,
+        gameMode: st.gameMode === 'deathmatch' ? 'deathmatch' : 'classic',
         mapType: st.mapType,
         aiDifficulty: st.aiDifficulty,
         fillAi: true,
@@ -1494,6 +1634,17 @@
     NET.startMatch(seed, config);
   });
 
+  // Wire up Game Mode selection button & picker modal
+  if (btnSelectGameMode) btnSelectGameMode.addEventListener('click', () => openGameModeModal('menu'));
+  if (btnLobbySelectGameMode) btnLobbySelectGameMode.addEventListener('click', () => openGameModeModal('lobby'));
+  if (btnCloseGameMode) btnCloseGameMode.addEventListener('click', closeGameModeModal);
+  if (btnCloseGameModeFooter) btnCloseGameModeFooter.addEventListener('click', closeGameModeModal);
+  if (elGameModeModal) {
+    elGameModeModal.addEventListener('click', (e) => {
+      if (e.target === elGameModeModal) closeGameModeModal();
+    });
+  }
+
   // Wire up Rules & Perks modal controls
   btnOpenRules.addEventListener('click', () => openRulesModal('gameplay'));
   btnCloseRules.addEventListener('click', closeRulesModal);
@@ -1520,7 +1671,8 @@
 
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
-      if (elReleaseModal && !elReleaseModal.classList.contains('hidden')) closeReleaseNotesModal();
+      if (elGameModeModal && !elGameModeModal.classList.contains('hidden')) closeGameModeModal();
+      else if (elReleaseModal && !elReleaseModal.classList.contains('hidden')) closeReleaseNotesModal();
       else if (!elRulesModal.classList.contains('hidden')) closeRulesModal();
       else if (!elJoinModal.classList.contains('hidden')) closeJoinModal();
     }
@@ -1541,6 +1693,9 @@
       }
       if (elReleaseModal && !elReleaseModal.classList.contains('hidden')) {
         renderReleaseNotes();
+      }
+      if (elGameModeModal && !elGameModeModal.classList.contains('hidden')) {
+        renderGameModeModal();
       }
     });
   }

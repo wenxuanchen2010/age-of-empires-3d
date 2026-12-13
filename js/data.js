@@ -3,7 +3,7 @@
  * Purely structural & visual metadata — no gameplay mechanics yet.
  */
 window.AOE_DATA = (function () {
-  const APP_VERSION = 'v3.0.0';
+  const APP_VERSION = 'v3.1.0';
   const MAX_PLAYERS = 10;
   const MIN_PLAYERS = 1;
 
@@ -25,6 +25,19 @@ window.AOE_DATA = (function () {
     { id: 'small',  label: 'Small',  desc: '240 × 240 tiles', tiles: 240, gridBars: 2 },
     { id: 'medium', label: 'Medium', desc: '336 × 336 tiles', tiles: 336, gridBars: 3 },
     { id: 'big',    label: 'Big',    desc: '440 × 440 tiles', tiles: 440, gridBars: 4 },
+  ];
+
+  const GAME_MODES = [
+    {
+      id: 'classic',
+      label: 'Classic',
+      desc: '1 Base · 2 Villagers · 50 Food',
+    },
+    {
+      id: 'deathmatch',
+      label: 'Deathmatch',
+      desc: '10 Huts · 10 Villagers · 1000W · 2000I · 1000F · 500G',
+    },
   ];
 
   const AI_DIFFICULTIES = [
@@ -377,10 +390,10 @@ window.AOE_DATA = (function () {
       ironCost: 30,
       maxHp: 640,
       radius: 1.0,
-      attack: 9,
+      attack: 4.5,
       range: 5.0,
       attackCooldown: 1.1,
-      summary: 'Defense tower (9 Dmg · 5-tile range)',
+      summary: 'Defense tower (4.5 Dmg · 5-tile range)',
     },
     {
       id: 'cart_grounds',
@@ -459,7 +472,7 @@ window.AOE_DATA = (function () {
       name: 'Melee Troop',
       maxHp: 100,
       speed: 4.1,
-      attack: 15,
+      attack: 7.5,
       range: 1.45,
       attackCooldown: 1.0,
       popCost: 1,
@@ -467,14 +480,14 @@ window.AOE_DATA = (function () {
       goldCost: 0,
       ironUpkeep: 10,
       trainTime: 10.0,
-      counterNote: '+5 dmg vs Archers',
+      counterNote: '+2.5 dmg vs Archers',
     },
     archer: {
       id: 'archer',
       name: 'Archer',
       maxHp: 75,
       speed: 4.1,
-      attack: 12,
+      attack: 6,
       range: 3.0,
       attackCooldown: 1.1,
       popCost: 1,
@@ -482,14 +495,14 @@ window.AOE_DATA = (function () {
       goldCost: 0,
       ironUpkeep: 10,
       trainTime: 15.0,
-      counterNote: '+5 dmg vs Cavalry',
+      counterNote: '+2.5 dmg vs Cavalry',
     },
     cavalry: {
       id: 'cavalry',
       name: 'Cavalry',
       maxHp: 200,
       speed: 4.9,
-      attack: 20,
+      attack: 10,
       range: 1.6,
       attackCooldown: 1.05,
       popCost: 2,
@@ -497,7 +510,7 @@ window.AOE_DATA = (function () {
       goldCost: 20,
       ironUpkeep: 10,
       trainTime: 15.0,
-      counterNote: '+5 dmg vs Melee & Villagers',
+      counterNote: '+2.5 dmg vs Melee & Villagers',
     },
     knight: {
       id: 'knight',
@@ -505,7 +518,7 @@ window.AOE_DATA = (function () {
       societyId: 'france',
       maxHp: 250,
       speed: 4.5, // Slower than cavalry (4.9), faster than melee (4.1)
-      attack: 24,
+      attack: 12,
       range: 1.6,
       attackCooldown: 1.05,
       popCost: 2,
@@ -513,7 +526,7 @@ window.AOE_DATA = (function () {
       goldCost: 20,
       ironUpkeep: 25, // Base 10 + 15 extra iron/min
       trainTime: 20.0,
-      counterNote: 'Armored · +5 vs Melee & Villagers',
+      counterNote: 'Armored · +2.5 vs Melee & Villagers',
     },
     chariot: {
       id: 'chariot',
@@ -521,7 +534,7 @@ window.AOE_DATA = (function () {
       societyId: 'rome',
       maxHp: 300,
       speed: 5.5, // Faster than cavalry (4.9)
-      attack: 25,
+      attack: 12.5,
       range: 1.75,
       attackCooldown: 1.0,
       popCost: 3,
@@ -529,7 +542,7 @@ window.AOE_DATA = (function () {
       goldCost: 20,
       ironUpkeep: 40, // Base 10 + 30 extra iron/min
       trainTime: 30.0,
-      counterNote: '+12 dmg vs Melee · +5 vs Villagers',
+      counterNote: '+6 dmg vs Melee · +2.5 vs Villagers',
     },
     spartan: {
       id: 'spartan',
@@ -537,7 +550,7 @@ window.AOE_DATA = (function () {
       societyId: 'greece',
       maxHp: 200, // +50 HP when 8+ Spartans active
       speed: 4.2,
-      attack: 22, // More damage than melee troops (15)
+      attack: 11, // More damage than melee troops (7.5)
       range: 1.5,
       attackCooldown: 1.0,
       popCost: 2,
@@ -545,7 +558,7 @@ window.AOE_DATA = (function () {
       goldCost: 20,
       ironUpkeep: 20,
       trainTime: 30.0,
-      counterNote: '+5 vs Archers · +50 HP at 8+ Spartans',
+      counterNote: '+2.5 vs Archers · +50 HP at 8+ Spartans',
     },
     elephant_rider: {
       id: 'elephant_rider',
@@ -553,7 +566,7 @@ window.AOE_DATA = (function () {
       societyId: 'mali',
       maxHp: 400, // Double cavalry HP (200 x 2)
       speed: 2.7, // Very slow
-      attack: 40, // Double cavalry damage (20 x 2)
+      attack: 20, // Double cavalry damage (10 x 2)
       range: 1.85,
       attackCooldown: 1.15,
       popCost: 5,
@@ -561,7 +574,7 @@ window.AOE_DATA = (function () {
       goldCost: 20,
       ironUpkeep: 50,
       trainTime: 40.0,
-      counterNote: '2× Cav HP & Dmg · +5 vs Melee',
+      counterNote: '2× Cav HP & Dmg · +2.5 vs Melee',
     },
     priest: {
       id: 'priest',
@@ -569,7 +582,7 @@ window.AOE_DATA = (function () {
       societyId: 'persia',
       maxHp: 50, // Low HP
       speed: 3.7,
-      attack: 1, // Only 1 damage
+      attack: 0.5, // Halved damage (still triggers 30s conversion mark)
       range: 4.0,
       attackCooldown: 1.1,
       popCost: 1,
@@ -587,6 +600,7 @@ window.AOE_DATA = (function () {
     MAX_PLAYERS,
     PLAYER_COLORS,
     WORLD_SIZES,
+    GAME_MODES,
     AI_DIFFICULTIES,
     MAP_TYPES,
     SOCIETIES,

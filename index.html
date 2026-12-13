@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/styles.css?v=43" />
+  <link rel="stylesheet" href="css/styles.css?v=45" />
 </head>
 <body>
   <div class="bg-backdrop" aria-hidden="true"></div>
@@ -25,7 +25,7 @@
         <div class="eyebrow" data-i18n="eyebrow_strategy">2.5D Web Strategy</div>
         <div class="title-row">
           <h1 class="game-title" data-i18n="game_title">AGE OF EMPIRES</h1>
-          <button type="button" class="version-pill" id="app-version-pill" data-i18n-title="release_notes_title" title="View version history and changelog">v2.2.0</button>
+          <button type="button" class="version-pill" id="app-version-pill" data-i18n-title="release_notes_title" title="View version history and changelog">v3.1.0</button>
         </div>
         <p class="subtitle" data-i18n="subtitle_setup">Skirmish Setup &amp; Main Menu</p>
       </div>
@@ -120,8 +120,24 @@
         </div>
       </section>
 
-      <!-- RIGHT COLUMN: World Size, AI Difficulty, Map Type & Launch -->
+      <!-- RIGHT COLUMN: Game Mode, World Size, AI Difficulty, Map Type & Launch -->
       <aside class="panel panel-right">
+        <!-- Game Mode Selection Button -->
+        <div class="section-block">
+          <div class="section-header compact">
+            <h2 class="section-title" data-i18n="game_mode">Game Mode</h2>
+            <span class="section-hint" data-i18n="game_mode_hint">Starting rules &amp; resources</span>
+          </div>
+          <button type="button" class="gamemode-select-btn" id="btn-select-gamemode" aria-haspopup="dialog" aria-controls="gamemode-modal">
+            <span class="gamemode-btn-icon" id="gamemode-btn-icon" aria-hidden="true">🏰</span>
+            <span class="gamemode-btn-text">
+              <span class="gamemode-btn-name" id="gamemode-btn-name">Classic</span>
+              <span class="gamemode-btn-desc" id="gamemode-btn-desc">1 Base · 2 Villagers · 50 Food</span>
+            </span>
+            <span class="gamemode-btn-cta" data-i18n="select_gamemode_cta">Select Mode ▾</span>
+          </button>
+        </div>
+
         <!-- World Size -->
         <div class="section-block">
           <div class="section-header compact">
@@ -281,6 +297,21 @@
 
         <div class="section-block">
           <div class="section-header compact">
+            <h2 class="section-title" data-i18n="game_mode">Game Mode</h2>
+            <span class="section-hint" id="lobby-gamemode-hint" data-i18n="game_mode_hint">Starting rules &amp; resources</span>
+          </div>
+          <button type="button" class="gamemode-select-btn" id="btn-lobby-select-gamemode" aria-haspopup="dialog" aria-controls="gamemode-modal">
+            <span class="gamemode-btn-icon" id="lobby-gamemode-btn-icon" aria-hidden="true">🏰</span>
+            <span class="gamemode-btn-text">
+              <span class="gamemode-btn-name" id="lobby-gamemode-btn-name">Classic</span>
+              <span class="gamemode-btn-desc" id="lobby-gamemode-btn-desc">1 Base · 2 Villagers · 50 Food</span>
+            </span>
+            <span class="gamemode-btn-cta" id="lobby-gamemode-btn-cta" data-i18n="select_gamemode_cta">Select Mode ▾</span>
+          </button>
+        </div>
+
+        <div class="section-block">
+          <div class="section-header compact">
             <h2 class="section-title" data-i18n="world_size">World Size</h2>
             <span class="section-hint" id="lobby-settings-role" data-i18n="host_controls">Host controls settings</span>
           </div>
@@ -424,6 +455,15 @@
           </svg>
           <span data-i18n="box_select">Box Squad</span>
         </button>
+
+        <button type="button" class="btn-build-toggle btn-tribute hidden" id="btn-open-tribute" data-i18n-title="tribute_title_tip" title="Send Wood, Iron, Gold, or Food directly to an allied teammate">
+          <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 11h10"/>
+            <polyline points="9 7 13 11 9 15"/>
+            <path d="M15 5h2v10h-2"/>
+          </svg>
+          <span data-i18n="tribute">Tribute</span>
+        </button>
       </div>
 
       <aside class="build-menu hidden" id="build-menu" aria-label="Build Menu">
@@ -435,7 +475,50 @@
           <!-- Rendered by JS from BUILDINGS -->
         </div>
       </aside>
+
+      <aside class="build-menu tribute-menu hidden" id="tribute-menu" aria-label="Send Resources to Ally">
+        <div class="build-menu-header">
+          <button type="button" class="btn-build-back" id="btn-tribute-back" data-i18n="back_arrow">← Back</button>
+          <span class="build-menu-title" data-i18n="tribute_header">Send Resources</span>
+        </div>
+        <div class="tribute-body" id="tribute-body">
+          <div class="tribute-section-label" data-i18n="tribute_select_ally">Select Teammate</div>
+          <div class="tribute-allies" id="tribute-allies"></div>
+
+          <div class="tribute-section-label" data-i18n="tribute_amount">Amount</div>
+          <div class="tribute-amounts" id="tribute-amounts">
+            <button type="button" class="tribute-amt-btn" data-amt="10">10</button>
+            <button type="button" class="tribute-amt-btn active" data-amt="25">25</button>
+            <button type="button" class="tribute-amt-btn" data-amt="50">50</button>
+            <button type="button" class="tribute-amt-btn" data-amt="100">100</button>
+            <button type="button" class="tribute-amt-btn" data-amt="half" data-i18n="tribute_half">Half</button>
+          </div>
+
+          <div class="tribute-section-label" data-i18n="tribute_send_now">Send Immediately (0% Tax)</div>
+          <div class="tribute-res-grid" id="tribute-res-grid">
+            <button type="button" class="tribute-res-btn" data-res="wood">
+              <span class="tribute-res-name" data-i18n="res_wood">Wood</span>
+              <span class="tribute-res-bal" id="tribute-bal-wood">0</span>
+            </button>
+            <button type="button" class="tribute-res-btn" data-res="iron">
+              <span class="tribute-res-name" data-i18n="res_iron">Iron</span>
+              <span class="tribute-res-bal" id="tribute-bal-iron">0</span>
+            </button>
+            <button type="button" class="tribute-res-btn" data-res="gold">
+              <span class="tribute-res-name" data-i18n="res_gold">Gold</span>
+              <span class="tribute-res-bal" id="tribute-bal-gold">0</span>
+            </button>
+            <button type="button" class="tribute-res-btn" data-res="food">
+              <span class="tribute-res-name" data-i18n="res_food">Food</span>
+              <span class="tribute-res-bal" id="tribute-bal-food">0</span>
+            </button>
+          </div>
+          <div class="tribute-feedback hidden" id="tribute-feedback"></div>
+        </div>
+      </aside>
     </div>
+
+    <div class="tribute-toast hidden" id="tribute-toast" role="status" aria-live="polite"></div>
 
     <!-- Building Placement / Command Mode Banner (supports two-step touch Confirm + Multi-place) -->
     <div class="placement-banner hidden" id="placement-banner">
@@ -632,6 +715,14 @@
           <span data-i18n="add_villager">Add Villager</span>
           <small>5s · 1 Pop</small>
         </button>
+        <button type="button" class="vpop-btn hidden" id="bpop-train-1">
+          <span>Train Troop</span>
+          <small></small>
+        </button>
+        <button type="button" class="vpop-btn hidden" id="bpop-train-2">
+          <span>Train Special</span>
+          <small></small>
+        </button>
         <button type="button" class="vpop-btn hidden" id="bpop-repair">
           <span data-i18n="repair_building">Repair</span>
           <small>+10 HP/s</small>
@@ -703,9 +794,39 @@
       <h2 id="gameover-title" class="section-title gameover-heading">Victory!</h2>
       <p class="modal-note" id="gameover-reason"></p>
       <div class="gameover-stats" id="gameover-stats"></div>
-      <div class="exit-modal-actions">
+      <div class="exit-modal-actions gameover-actions">
+        <button type="button" class="btn-secondary btn-gameover-stats" id="btn-gameover-stats" data-i18n="view_match_stats">Match Stats</button>
         <button type="button" class="btn-secondary" id="btn-gameover-replay" data-i18n="play_again">Play Again</button>
         <button type="button" class="btn-primary" id="btn-gameover-menu" data-i18n="return_main">Return to Main Screen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Post-Game Match Statistics Modal -->
+  <div class="modal-backdrop hidden" id="match-stats-modal" role="dialog" aria-modal="true" aria-labelledby="match-stats-title">
+    <div class="modal-card rules-modal-card match-stats-card">
+      <div class="rules-modal-header">
+        <div>
+          <div class="eyebrow" id="match-stats-eyebrow" data-i18n="stats_eyebrow">Post-Match Chronicle</div>
+          <h2 id="match-stats-title" class="section-title rules-heading" data-i18n="stats_heading">Battle Statistics &amp; Scoreboard</h2>
+        </div>
+        <button type="button" class="btn-rules-close" id="btn-close-stats" aria-label="Close Match Statistics">✕</button>
+      </div>
+
+      <div class="stats-hero-cards" id="stats-hero-cards"></div>
+
+      <div class="rules-tabs stats-tabs" id="stats-tabs" role="tablist" aria-label="Statistics categories">
+        <button type="button" class="rules-tab active" role="tab" aria-selected="true" data-stab="overview" data-i18n="stats_tab_overview">Overview</button>
+        <button type="button" class="rules-tab" role="tab" aria-selected="false" data-stab="military" data-i18n="stats_tab_military">Military</button>
+        <button type="button" class="rules-tab" role="tab" aria-selected="false" data-stab="economy" data-i18n="stats_tab_economy">Economy</button>
+        <button type="button" class="rules-tab" role="tab" aria-selected="false" data-stab="empire" data-i18n="stats_tab_empire">Empire</button>
+      </div>
+
+      <div class="rules-body stats-body" id="stats-body"></div>
+
+      <div class="modal-footer rules-modal-footer">
+        <button type="button" class="btn-secondary" id="btn-stats-back" data-i18n="back_arrow">← Back</button>
+        <button type="button" class="btn-primary" id="btn-stats-menu" data-i18n="return_main">Return to Main Screen</button>
       </div>
     </div>
   </div>
@@ -793,7 +914,7 @@
       </div>
 
       <div class="modal-footer rules-modal-footer">
-        <span class="rules-footer-hint" id="release-current-ver">Current Build: v2.2.0</span>
+        <span class="rules-footer-hint" id="release-current-ver">Current Build: v3.1.0</span>
         <button type="button" class="btn-primary rules-done-btn" id="btn-close-release-notes-footer" data-i18n="got_it">Got It</button>
       </div>
     </div>
@@ -822,6 +943,26 @@
     </div>
   </div>
 
+  <!-- Game Mode Picker Modal -->
+  <div class="modal-backdrop hidden" id="gamemode-modal" role="dialog" aria-modal="true" aria-labelledby="gamemode-modal-title">
+    <div class="modal-card rules-modal-card gamemode-modal-card">
+      <div class="rules-modal-header">
+        <div>
+          <div class="eyebrow" data-i18n="gamemode_modal_eyebrow">Match Format</div>
+          <h2 id="gamemode-modal-title" class="section-title rules-heading" data-i18n="gamemode_modal_title">Select Game Mode</h2>
+        </div>
+        <button type="button" class="btn-rules-close" id="btn-close-gamemode" aria-label="Close Game Mode Selector">✕</button>
+      </div>
+      <div class="gamemode-cards-grid" id="gamemode-cards-grid" role="radiogroup" aria-label="Game Mode">
+        <!-- Mode cards populated by js/menu.js -->
+      </div>
+      <div class="modal-footer rules-modal-footer">
+        <span class="rules-footer-hint" id="gamemode-modal-hint" data-i18n="codex_footer_hint">Press Esc or click outside to close</span>
+        <button type="button" class="btn-primary rules-done-btn" id="btn-close-gamemode-footer" data-i18n="got_it">Got It</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Exit Game Confirmation Modal -->
   <div class="modal-backdrop hidden" id="exit-modal" role="dialog" aria-modal="true" aria-labelledby="exit-modal-title">
     <div class="modal-card exit-modal-card">
@@ -835,22 +976,22 @@
     </div>
   </div>
 
-  <script src="js/i18n.js?v=50"></script>
-  <script src="js/audio.js?v=50"></script>
-  <script src="js/fullscreen.js?v=50"></script>
-  <script src="js/data.js?v=50"></script>
-  <script src="js/state.js?v=50"></script>
-  <script src="js/worldGen.js?v=50"></script>
-  <script src="js/aiController.js?v=50"></script>
-  <script src="js/gameSim.js?v=50"></script>
-  <script src="js/vendor/peerjs.min.js?v=50"></script>
-  <script src="js/multiplayer.js?v=50"></script>
-  <script src="js/renderSprites.js?v=50"></script>
-  <script src="js/renderFx.js?v=50"></script>
-  <script src="js/renderWorld.js?v=50"></script>
-  <script type="module" src="js/engine3d/viewport3d.js?v=50"></script>
-  <script src="js/mapView.js?v=50"></script>
-  <script src="js/menu.js?v=50"></script>
-  <script src="js/auditHarness.js?v=50"></script>
+  <script src="js/i18n.js?v=51"></script>
+  <script src="js/audio.js?v=51"></script>
+  <script src="js/fullscreen.js?v=51"></script>
+  <script src="js/data.js?v=51"></script>
+  <script src="js/state.js?v=51"></script>
+  <script src="js/worldGen.js?v=51"></script>
+  <script src="js/aiController.js?v=51"></script>
+  <script src="js/gameSim.js?v=51"></script>
+  <script src="js/vendor/peerjs.min.js?v=51"></script>
+  <script src="js/multiplayer.js?v=51"></script>
+  <script src="js/renderSprites.js?v=51"></script>
+  <script src="js/renderFx.js?v=51"></script>
+  <script src="js/renderWorld.js?v=51"></script>
+  <script type="module" src="js/engine3d/viewport3d.js?v=51"></script>
+  <script src="js/mapView.js?v=51"></script>
+  <script src="js/menu.js?v=51"></script>
+  <script src="js/auditHarness.js?v=51"></script>
 </body>
 </html>

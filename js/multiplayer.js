@@ -1158,6 +1158,7 @@ window.AOE_NET = (function () {
       matchSeed: null,
       matchConfig: null,
       worldSize: ['small', 'medium', 'big'].includes(s.worldSize) ? s.worldSize : 'medium',
+      gameMode: s.gameMode === 'deathmatch' ? 'deathmatch' : 'classic',
       mapType: ['hills', 'mountain', 'forest', 'rivers', 'swamps', 'plains'].includes(s.mapType)
         ? s.mapType
         : 'hills',
@@ -1274,6 +1275,7 @@ window.AOE_NET = (function () {
       allReady: p2pAllHumansReady(room),
       maxPlayers: MAX_PLAYERS,
       worldSize: room.worldSize,
+      gameMode: room.gameMode || 'classic',
       mapType: room.mapType,
       aiDifficulty: room.aiDifficulty,
       fillAi: room.fillAi,
@@ -1347,6 +1349,7 @@ window.AOE_NET = (function () {
       }
     }
     if (['small', 'medium', 'big'].includes(msg.worldSize)) room.worldSize = msg.worldSize;
+    if (['classic', 'deathmatch'].includes(msg.gameMode)) room.gameMode = msg.gameMode;
     if (['hills', 'mountain', 'forest', 'rivers', 'swamps', 'plains'].includes(msg.mapType)) {
       room.mapType = msg.mapType;
     }

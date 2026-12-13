@@ -23,8 +23,8 @@ window.AOE_I18N = (function () {
 
   const STRINGS = {
     en: {
-      page_title: 'Age of Empires — Remastered 2.5D',
-      eyebrow_strategy: '2.5D Web Strategy',
+      page_title: 'Age of Empires 3D — WebGL2 RTS',
+      eyebrow_strategy: '3D WebGL2 Strategy',
       game_title: 'AGE OF EMPIRES',
       subtitle_setup: 'Skirmish Setup & Main Menu',
       rules_perks_btn: 'Rules & Perks',
@@ -41,6 +41,16 @@ window.AOE_I18N = (function () {
       audio_muted: 'Muted',
       fs_ios_hint: 'Immersive view enabled · On iPad Safari, tap Share → Add to Home Screen for full screen',
       box_select: 'Box Squad',
+      tribute: 'Tribute',
+      tribute_title_tip: 'Send Wood, Iron, Gold, or Food directly to an allied teammate',
+      tribute_header: 'Send Resources',
+      tribute_select_ally: 'Select Teammate',
+      tribute_amount: 'Amount',
+      tribute_half: 'Half',
+      tribute_send_now: 'Send Immediately (0% Tax)',
+      tribute_no_allies: 'No living allied teammates',
+      tribute_sent: 'Sent {amount} {res} to {ally}!',
+      tribute_received: '{ally} sent you +{amount} {res}!',
       box_select_title: 'Drag on map to box-select up to 10 units into a squad',
       box_select_banner: 'Box Select Mode · Drag across units to form a squad (up to 10)',
       place_confirm: 'Confirm Place',
@@ -55,6 +65,13 @@ window.AOE_I18N = (function () {
       team_mode_title: 'Assign players & AI to teams — allies never attack each other and win together',
       clans_societies: 'Clans & Societies',
       random_society: 'Random Society',
+      game_mode: 'Game Mode',
+      game_mode_hint: 'Starting rules & resources',
+      select_gamemode_cta: 'Select Mode ▾',
+      view_gamemode_cta: 'View Rules',
+      gamemode_modal_eyebrow: 'Match Format',
+      gamemode_modal_title: 'Select Game Mode',
+      selected_badge: 'Selected',
       world_size: 'World Size',
       world_size_hint: 'Scale of the realm',
       ai_difficulty: 'AI Level Difficulty',
@@ -67,6 +84,7 @@ window.AOE_I18N = (function () {
       enter_code: 'Enter Code',
 
       // Header summary & roster
+      chip_gamemode: 'Mode:',
       chip_players: 'Players:',
       chip_world: 'World:',
       chip_ai: 'AI:',
@@ -152,6 +170,37 @@ window.AOE_I18N = (function () {
       defeat: 'Defeat',
       play_again: 'Play Again',
       return_main: 'Return to Main Screen',
+      view_match_stats: 'Match Stats',
+      stats_eyebrow: 'Post-Match Chronicle',
+      stats_heading: 'Battle Statistics & Scoreboard',
+      stats_tab_overview: 'Overview',
+      stats_tab_military: 'Military',
+      stats_tab_economy: 'Economy',
+      stats_tab_empire: 'Empire',
+      stats_kills_losses: 'Kills / Losses',
+      stats_damage_dealt: 'Damage Dealt',
+      stats_peak_pop: 'Peak Population',
+      stats_total_res: 'Resources Acquired',
+      stats_razed_short: 'Razed:',
+      stats_conv_short: 'Conversions',
+      stats_end_pop: 'End Pop',
+      stats_trained: 'Trained',
+      stats_mvp_kills: 'Top Slayer',
+      stats_mvp_dmg: 'Top Damage',
+      stats_mvp_econ: 'Top Economy',
+      stats_col_empire: 'Empire',
+      stats_col_kills: 'Kills',
+      stats_col_deaths: 'Losses',
+      stats_col_damage: 'Damage',
+      stats_col_razed: 'Razed',
+      stats_col_conv: 'Converted',
+      stats_col_total_res: 'Total Res',
+      stats_col_tribute: 'Tribute (S/R)',
+      stats_col_peak_pop: 'Peak Pop',
+      stats_col_end_pop: 'End Pop',
+      stats_col_trained: 'Units Trained',
+      stats_col_built: 'Bldgs Built',
+      stats_col_bldgs_left: 'Bldgs Left',
       stat_empire: 'Empire:',
       stat_time: 'Time:',
       stat_pop: 'Population:',
@@ -254,6 +303,13 @@ window.AOE_I18N = (function () {
       full_1_farm: 'Full (1/farm)',
       full_1_mine: 'Full (1/mine)',
       busy_station: 'Busy (1/station)',
+      bpop_train_unit: 'Train {unit}',
+      bpop_summoning_recruit: 'Summoning recruit at Base...',
+      need_base_short: 'Need Base',
+      need_iron_short: 'Need {n} Iron',
+      need_gold_short: 'Need {n} Gold',
+      err_need_base: 'Build a Base to summon recruits',
+      ft_recruit_summoned: 'Summoning {name} recruit!',
       need_building: 'Need {name}',
       pop_cap_n: 'Pop cap ({n} Pop)',
       add_villager: 'Add Villager',
@@ -296,6 +352,7 @@ window.AOE_I18N = (function () {
       // Floating Texts & Errors
       ft_squad_atk: 'Squad attacking dest.',
       ft_squad_go: 'Squad Go (fighting)',
+      ft_same_type_grouped: 'Grouped {n} {unit}',
       ft_unit_atk: 'Attacking dest.',
       ft_unit_go: 'Go (fighting)',
       ft_moving_here: 'Moving here',
@@ -406,8 +463,8 @@ window.AOE_I18N = (function () {
     },
 
     zh: {
-      page_title: '帝国时代 — 2.5D 重制版',
-      eyebrow_strategy: '2.5D 网页即时战略',
+      page_title: '帝国时代 — 3D WebGL2 战略版',
+      eyebrow_strategy: '3D WebGL2 网页即时战略',
       game_title: '帝国时代',
       subtitle_setup: '遭遇战配置与主菜单',
       rules_perks_btn: '规则与文明特性',
@@ -424,6 +481,16 @@ window.AOE_I18N = (function () {
       audio_muted: '静音',
       fs_ios_hint: '已开启沉浸全屏 · iPad Safari 可点“分享 → 添加到主屏幕”获得系统级全屏',
       box_select: '框选编队',
+      tribute: '送资源',
+      tribute_title_tip: '直接给同队队友输送木材、铁矿、金子或食物',
+      tribute_header: '队友输送资源',
+      tribute_select_ally: '选择同队队友',
+      tribute_amount: '输送数量',
+      tribute_half: '一半',
+      tribute_send_now: '立即直接送出（免税）',
+      tribute_no_allies: '当前无存活的同队队友',
+      tribute_sent: '已向 {ally} 送出 {amount} {res}！',
+      tribute_received: '队友 {ally} 送给你 +{amount} {res}！',
       box_select_title: '开启后在地图单指拖动即可框选最多 10 个单位编队',
       box_select_banner: '框选模式 · 在地图上拖动框选最多 10 个单位编队',
       place_confirm: '确认放置',
@@ -438,6 +505,13 @@ window.AOE_I18N = (function () {
       team_mode_title: '为玩家和 AI 分配队伍——盟友互不攻击、共享视野并共同获胜',
       clans_societies: '文明与部族',
       random_society: '随机文明',
+      game_mode: '游戏模式',
+      game_mode_hint: '开局规则与初始资源',
+      select_gamemode_cta: '切换模式 ▾',
+      view_gamemode_cta: '查看规则',
+      gamemode_modal_eyebrow: '对局模式',
+      gamemode_modal_title: '选择游戏模式',
+      selected_badge: '已选择',
       world_size: '地图尺寸',
       world_size_hint: '疆域规模',
       ai_difficulty: 'AI 难度等级',
@@ -449,6 +523,7 @@ window.AOE_I18N = (function () {
       create_lobby: '创建多人房间',
       enter_code: '输入房间码',
 
+      chip_gamemode: '模式:',
       chip_players: '玩家:',
       chip_world: '地图:',
       chip_ai: 'AI:',
@@ -530,6 +605,37 @@ window.AOE_I18N = (function () {
       defeat: '战败',
       play_again: '再来一局',
       return_main: '返回主菜单',
+      view_match_stats: '战绩统计',
+      stats_eyebrow: '战后史册',
+      stats_heading: '本局战绩与全帝国统计',
+      stats_tab_overview: '总览',
+      stats_tab_military: '军事',
+      stats_tab_economy: '经济',
+      stats_tab_empire: '帝国发展',
+      stats_kills_losses: '击杀 / 阵亡',
+      stats_damage_dealt: '总造成伤害',
+      stats_peak_pop: '最高人口',
+      stats_total_res: '累计采集资源',
+      stats_razed_short: '摧毁建筑：',
+      stats_conv_short: '牧师转化',
+      stats_end_pop: '终局人口',
+      stats_trained: '训练人数',
+      stats_mvp_kills: '最高击杀',
+      stats_mvp_dmg: '最高输出',
+      stats_mvp_econ: '最强经济',
+      stats_col_empire: '帝国',
+      stats_col_kills: '击杀',
+      stats_col_deaths: '战损',
+      stats_col_damage: '总伤害',
+      stats_col_razed: '拆毁建筑',
+      stats_col_conv: '转化',
+      stats_col_total_res: '总资源',
+      stats_col_tribute: '送/收资源',
+      stats_col_peak_pop: '峰值人口',
+      stats_col_end_pop: '终局人口',
+      stats_col_trained: '训练单位',
+      stats_col_built: '建成建筑',
+      stats_col_bldgs_left: '剩余建筑',
       stat_empire: '帝国:',
       stat_time: '用时:',
       stat_pop: '人口:',
@@ -629,6 +735,13 @@ window.AOE_I18N = (function () {
       full_1_farm: '已满（每田1人）',
       full_1_mine: '已满（每矿1人）',
       busy_station: '训练中（每次1人）',
+      bpop_train_unit: '训练{unit}',
+      bpop_summoning_recruit: '基地正在召唤新兵...',
+      need_base_short: '需要基地',
+      need_iron_short: '需 {n} 铁矿',
+      need_gold_short: '需 {n} 金子',
+      err_need_base: '需要基地才能召唤村民训练',
+      ft_recruit_summoned: '基地已召唤{name}新兵！',
       need_building: '需建造{name}',
       pop_cap_n: '人口不足（需{n}人口）',
       add_villager: '生产村民',
@@ -669,6 +782,7 @@ window.AOE_I18N = (function () {
 
       ft_squad_atk: '编队直冲目标点',
       ft_squad_go: '编队警戒前进',
+      ft_same_type_grouped: '已同型编组 {n} 名{unit}',
       ft_unit_atk: '直冲目标点',
       ft_unit_go: '警戒前进',
       ft_moving_here: '正在前往此处',
@@ -778,8 +892,8 @@ window.AOE_I18N = (function () {
     },
 
     es: {
-      page_title: 'Age of Empires — Remasterizado 2.5D',
-      eyebrow_strategy: 'Estrategia Web 2.5D',
+      page_title: 'Age of Empires 3D — Estrategia WebGL2',
+      eyebrow_strategy: 'Estrategia Web 3D WebGL2',
       game_title: 'AGE OF EMPIRES',
       subtitle_setup: 'Configuración de Escaramuza y Menú Principal',
       rules_perks_btn: 'Reglas y Ventajas',
@@ -796,6 +910,16 @@ window.AOE_I18N = (function () {
       audio_muted: 'Silencio',
       fs_ios_hint: 'Vista inmersiva activada · En iPad Safari usa Compartir → Añadir a pantalla de inicio',
       box_select: 'Caja Escuadrón',
+      tribute: 'Tributo',
+      tribute_title_tip: 'Envía Madera, Hierro, Oro o Comida directamente a un aliado',
+      tribute_header: 'Enviar Recursos',
+      tribute_select_ally: 'Elegir Aliado',
+      tribute_amount: 'Cantidad',
+      tribute_half: 'Mitad',
+      tribute_send_now: 'Enviar Ahora (0% Tasa)',
+      tribute_no_allies: 'Sin aliados vivos en tu equipo',
+      tribute_sent: '¡Enviaste {amount} {res} a {ally}!',
+      tribute_received: '¡{ally} te envió +{amount} {res}!',
       box_select_title: 'Arrastra en el mapa para seleccionar hasta 10 unidades',
       box_select_banner: 'Modo Selección · Arrastra sobre tus unidades para crear un escuadrón (máx. 10)',
       place_confirm: 'Confirmar',
@@ -810,6 +934,13 @@ window.AOE_I18N = (function () {
       team_mode_title: 'Asigna equipos a jugadores e IA: los aliados no se atacan y ganan juntos',
       clans_societies: 'Clanes y Civilizaciones',
       random_society: 'Civilización Aleatoria',
+      game_mode: 'Modo de Juego',
+      game_mode_hint: 'Reglas y recursos iniciales',
+      select_gamemode_cta: 'Elegir Modo ▾',
+      view_gamemode_cta: 'Ver Reglas',
+      gamemode_modal_eyebrow: 'Formato de Partida',
+      gamemode_modal_title: 'Seleccionar Modo de Juego',
+      selected_badge: 'Activo',
       world_size: 'Tamaño del Mundo',
       world_size_hint: 'Escala del reino',
       ai_difficulty: 'Dificultad de la IA',
@@ -821,6 +952,7 @@ window.AOE_I18N = (function () {
       create_lobby: 'Crear Sala',
       enter_code: 'Ingresar Código',
 
+      chip_gamemode: 'Modo:',
       chip_players: 'Jugadores:',
       chip_world: 'Mundo:',
       chip_ai: 'IA:',
@@ -902,6 +1034,37 @@ window.AOE_I18N = (function () {
       defeat: 'Derrota',
       play_again: 'Jugar de Nuevo',
       return_main: 'Volver al Menú Principal',
+      view_match_stats: 'Estadísticas',
+      stats_eyebrow: 'Crónica de Batalla',
+      stats_heading: 'Estadísticas y Marcador Final',
+      stats_tab_overview: 'Resumen',
+      stats_tab_military: 'Militar',
+      stats_tab_economy: 'Economía',
+      stats_tab_empire: 'Imperio',
+      stats_kills_losses: 'Bajas / Pérdidas',
+      stats_damage_dealt: 'Daño Infligido',
+      stats_peak_pop: 'Población Máx.',
+      stats_total_res: 'Recursos Obtenidos',
+      stats_razed_short: 'Destruidos:',
+      stats_conv_short: 'Conversiones',
+      stats_end_pop: 'Pob. Final',
+      stats_trained: 'Entrenados',
+      stats_mvp_kills: 'Más Bajas',
+      stats_mvp_dmg: 'Más Daño',
+      stats_mvp_econ: 'Mejor Economía',
+      stats_col_empire: 'Imperio',
+      stats_col_kills: 'Bajas',
+      stats_col_deaths: 'Pérdidas',
+      stats_col_damage: 'Daño',
+      stats_col_razed: 'Edif. Destr.',
+      stats_col_conv: 'Convertidos',
+      stats_col_total_res: 'Rec. Totales',
+      stats_col_tribute: 'Tributo (E/R)',
+      stats_col_peak_pop: 'Pob. Máx.',
+      stats_col_end_pop: 'Pob. Final',
+      stats_col_trained: 'Entrenados',
+      stats_col_built: 'Construidos',
+      stats_col_bldgs_left: 'Restantes',
       stat_empire: 'Imperio:',
       stat_time: 'Tiempo:',
       stat_pop: 'Población:',
@@ -1001,6 +1164,13 @@ window.AOE_I18N = (function () {
       full_1_farm: 'Llena (1/granja)',
       full_1_mine: 'Llena (1/mina)',
       busy_station: 'Ocupado (1/edificio)',
+      bpop_train_unit: 'Entrenar {unit}',
+      bpop_summoning_recruit: 'Reclutando en la Base...',
+      need_base_short: 'Necesita Base',
+      need_iron_short: 'Falta {n} Hierro',
+      need_gold_short: 'Falta {n} Oro',
+      err_need_base: 'Necesitas una Base para reclutar',
+      ft_recruit_summoned: '¡Reclutando {name}!',
       need_building: 'Requiere {name}',
       pop_cap_n: 'Límite pob. ({n} Pob.)',
       add_villager: 'Crear Aldeano',
@@ -1041,6 +1211,7 @@ window.AOE_I18N = (function () {
 
       ft_squad_atk: 'Escuadrón al destino',
       ft_squad_go: 'Escuadrón avanzando',
+      ft_same_type_grouped: 'Agrupados {n} {unit}',
       ft_unit_atk: 'Directo al destino',
       ft_unit_go: 'Avanzando (combate)',
       ft_moving_here: 'Moviéndose aquí',
@@ -1152,6 +1323,84 @@ window.AOE_I18N = (function () {
 
   // --- Domain Data Dictionaries ---
   const DOMAIN = {
+    gameModes: {
+      classic: {
+        en: {
+          label: 'Classic',
+          desc: '1 Base · 2 Villagers · 50 Food',
+          tag: 'Standard Start',
+          summary: 'Build your empire from humble beginnings — gather wood, berries, iron, and gold from scratch.',
+          specs: [
+            '🏰 <strong>1 Base</strong>',
+            '👷 <strong>2 Villagers</strong> (2/5 Pop)',
+            '🍖 <strong>50 Food</strong>',
+            '🪵 <strong>0W · 0I · 0G</strong>',
+          ],
+        },
+        zh: {
+          label: '经典模式',
+          desc: '1 基地 · 2 村民 · 50 食物',
+          tag: '标准开局',
+          summary: '白手起家发展帝国：从伐木、采果、采铁与挖金开始稳步壮大军力。',
+          specs: [
+            '🏰 <strong>1 座基地</strong>',
+            '👷 <strong>2 名村民</strong>（2/5 人口）',
+            '🍖 <strong>50 食物</strong>',
+            '🪵 <strong>0 木 · 0 铁 · 0 金</strong>',
+          ],
+        },
+        es: {
+          label: 'Clásico',
+          desc: '1 Base · 2 Aldeanos · 50 Comida',
+          tag: 'Inicio Estándar',
+          summary: 'Construye tu imperio desde cero recolectando madera, comida, hierro y oro.',
+          specs: [
+            '🏰 <strong>1 Base</strong>',
+            '👷 <strong>2 Aldeanos</strong> (2/5 Pob.)',
+            '🍖 <strong>50 Comida</strong>',
+            '🪵 <strong>0M · 0H · 0O</strong>',
+          ],
+        },
+      },
+      deathmatch: {
+        en: {
+          label: 'Deathmatch',
+          desc: '10 Huts · 10 Villagers · 1000W · 2000I · 1000F · 500G',
+          tag: 'Instant War',
+          summary: 'Every player and AI starts with a booming town and a massive war chest for immediate large-scale battles.',
+          specs: [
+            '🏘️ <strong>10 Huts</strong> (55 Pop / India 75)',
+            '👷 <strong>10 Villagers</strong> + 1 Base',
+            '🪵 <strong>1,000 Wood</strong> · 🍖 <strong>1,000 Food</strong>',
+            '⛏️ <strong>2,000 Iron</strong> · 🪙 <strong>500 Gold</strong>',
+          ],
+        },
+        zh: {
+          label: '死斗模式',
+          desc: '10 小屋 · 10 村民 · 1000木 · 2000铁 · 1000粮 · 500金',
+          tag: '极速决战',
+          summary: '所有玩家与 AI 开局即拥有完整小镇与海量战略物资，立刻爆发大规模帝国战争！',
+          specs: [
+            '🏘️ <strong>10 座小屋</strong>（55 人口上限 / 印度 75）',
+            '👷 <strong>10 名村民</strong> + 1 基地',
+            '🪵 <strong>1,000 木材</strong> · 🍖 <strong>1,000 食物</strong>',
+            '⛏️ <strong>2,000 铁矿</strong> · 🪙 <strong>500 金子</strong>',
+          ],
+        },
+        es: {
+          label: 'Deathmatch',
+          desc: '10 Cabañas · 10 Aldeanos · 1000M · 2000H · 1000C · 500O',
+          tag: 'Guerra Total',
+          summary: 'Todos los jugadores e IA inician con un pueblo próspero y enormes reservas para combatir al instante.',
+          specs: [
+            '🏘️ <strong>10 Cabañas</strong> (55 Pob. / India 75)',
+            '👷 <strong>10 Aldeanos</strong> + 1 Base',
+            '🪵 <strong>1,000 Madera</strong> · 🍖 <strong>1,000 Comida</strong>',
+            '⛏️ <strong>2,000 Hierro</strong> · 🪙 <strong>500 Oro</strong>',
+          ],
+        },
+      },
+    },
     worldSizes: {
       small: {
         en: ['Small', '240 × 240 tiles'],
@@ -1324,9 +1573,9 @@ window.AOE_I18N = (function () {
         es: ['Establo', 'Entrena Caballería (15s · 15 Hierro · 20 Oro · 2 Pob.)'],
       },
       archer_tower: {
-        en: ['Archer Tower', 'Defense tower (9 Dmg · 5-tile range)'],
-        zh: ['箭塔', '防御塔（9 攻击 · 5 格射程）'],
-        es: ['Torre de Arqueros', 'Torre defensiva (9 Daño · alcance 5)'],
+        en: ['Archer Tower', 'Defense tower (4.5 Dmg · 5-tile range)'],
+        zh: ['箭塔', '防御塔（4.5 攻击 · 5 格射程）'],
+        es: ['Torre de Arqueros', 'Torre defensiva (4.5 Daño · alcance 5)'],
       },
       cart_grounds: {
         en: ['Cart Grounds', 'Rome · Trains Chariot (30s · 20 Gold · 3 Pop)'],
@@ -1357,44 +1606,44 @@ window.AOE_I18N = (function () {
         es: ['Minero', 'Extrae oro en Montañas de Oro (+5 Oro/viaje)'],
       },
       melee: {
-        en: ['Melee Troop', '+5 dmg vs Archers'],
-        zh: ['近战兵', '对弓箭手伤害 +5'],
-        es: ['Infantería', '+5 daño vs Arqueros'],
+        en: ['Melee Troop', '+2.5 dmg vs Archers'],
+        zh: ['近战兵', '对弓箭手伤害 +2.5'],
+        es: ['Infantería', '+2.5 daño vs Arqueros'],
       },
       archer: {
-        en: ['Archer', '+5 dmg vs Cavalry'],
-        zh: ['弓箭手', '对骑兵系伤害 +5'],
-        es: ['Arquero', '+5 daño vs Caballería'],
+        en: ['Archer', '+2.5 dmg vs Cavalry'],
+        zh: ['弓箭手', '对骑兵系伤害 +2.5'],
+        es: ['Arquero', '+2.5 daño vs Caballería'],
       },
       mounted_archer: {
-        en: ['Mounted Archer', '+5 dmg vs Cavalry · Fast'],
-        zh: ['蒙古骑射手', '对骑兵系伤害 +5 · 高速移动'],
-        es: ['Arquero Montado', '+5 daño vs Caballería · Rápido'],
+        en: ['Mounted Archer', '+2.5 dmg vs Cavalry · Fast'],
+        zh: ['蒙古骑射手', '对骑兵系伤害 +2.5 · 高速移动'],
+        es: ['Arquero Montado', '+2.5 daño vs Caballería · Rápido'],
       },
       cavalry: {
-        en: ['Cavalry', '+5 dmg vs Melee & Villagers'],
-        zh: ['骑兵', '对近战与村民伤害 +5'],
-        es: ['Caballería', '+5 daño vs Infantería y Aldeanos'],
+        en: ['Cavalry', '+2.5 dmg vs Melee & Villagers'],
+        zh: ['骑兵', '对近战与村民伤害 +2.5'],
+        es: ['Caballería', '+2.5 daño vs Infantería y Aldeanos'],
       },
       knight: {
-        en: ['Knight', 'Armored · +5 vs Melee & Villagers'],
-        zh: ['重甲骑士', '重甲防护 · 对近战与村民 +5'],
-        es: ['Caballero', 'Blindado · +5 vs Infantería y Aldeanos'],
+        en: ['Knight', 'Armored · +2.5 vs Melee & Villagers'],
+        zh: ['重甲骑士', '重甲防护 · 对近战与村民 +2.5'],
+        es: ['Caballero', 'Blindado · +2.5 vs Infantería y Aldeanos'],
       },
       chariot: {
-        en: ['Chariot', '+12 dmg vs Melee · +5 vs Villagers'],
-        zh: ['罗马战车', '对近战 +12 · 对村民 +5'],
-        es: ['Carro Romano', '+12 daño vs Infantería · +5 vs Aldeanos'],
+        en: ['Chariot', '+6 dmg vs Melee · +2.5 vs Villagers'],
+        zh: ['罗马战车', '对近战 +6 · 对村民 +2.5'],
+        es: ['Carro Romano', '+6 daño vs Infantería · +2.5 vs Aldeanos'],
       },
       spartan: {
-        en: ['Spartan', '+5 vs Archers · +50 HP at 8+ Spartans'],
-        zh: ['斯巴达战士', '对弓手 +5 · 8 名以上 +50 生命'],
-        es: ['Espartano', '+5 vs Arqueros · +50 HP con 8+'],
+        en: ['Spartan', '+2.5 vs Archers · +50 HP at 8+ Spartans'],
+        zh: ['斯巴达战士', '对弓手 +2.5 · 8 名以上 +50 生命'],
+        es: ['Espartano', '+2.5 vs Arqueros · +50 HP con 8+'],
       },
       elephant_rider: {
-        en: ['Elephant Rider', '2× Cav HP & Dmg · +5 vs Melee'],
-        zh: ['战象骑手', '双倍骑兵血攻 · 对近战 +5'],
-        es: ['Jinete de Elefante', '2× HP y Daño de Cab. · +5 vs Infantería'],
+        en: ['Elephant Rider', '2× Cav HP & Dmg · +2.5 vs Melee'],
+        zh: ['战象骑手', '双倍骑兵血攻 · 对近战 +2.5'],
+        es: ['Jinete de Elefante', '2× HP y Daño de Cab. · +2.5 vs Infantería'],
       },
       priest: {
         en: ['Priest', 'Converts slain enemies damaged within 30s'],
@@ -1488,6 +1737,26 @@ window.AOE_I18N = (function () {
   }
 
   // Domain helpers
+  function gameModeLabel(id) {
+    const entry = DOMAIN.gameModes[id] || DOMAIN.gameModes.classic;
+    return (entry[currentLang] || entry.en).label;
+  }
+  function gameModeDesc(id) {
+    const entry = DOMAIN.gameModes[id] || DOMAIN.gameModes.classic;
+    return (entry[currentLang] || entry.en).desc;
+  }
+  function gameModeTag(id) {
+    const entry = DOMAIN.gameModes[id] || DOMAIN.gameModes.classic;
+    return (entry[currentLang] || entry.en).tag;
+  }
+  function gameModeSummary(id) {
+    const entry = DOMAIN.gameModes[id] || DOMAIN.gameModes.classic;
+    return (entry[currentLang] || entry.en).summary;
+  }
+  function gameModeSpecs(id) {
+    const entry = DOMAIN.gameModes[id] || DOMAIN.gameModes.classic;
+    return (entry[currentLang] || entry.en).specs || [];
+  }
   function worldSizeLabel(id) {
     return (DOMAIN.worldSizes[id]?.[currentLang] || DOMAIN.worldSizes[id]?.en || [id, ''])[0];
   }
@@ -1603,7 +1872,7 @@ window.AOE_I18N = (function () {
         ],
         france: [
           '<strong>Special Unit — Armored Knight:</strong> Trained at any <strong>Horse Field</strong> (villager popup offers both <em>Train Cavalry</em> and <em>Train Knight</em>).',
-          '<strong>Stats:</strong> <strong>250 HP</strong>, <strong>24 Dmg</strong>, speed between Melee &amp; Cavalry, <strong>2 Pop</strong>, <strong>20s</strong> train, <strong>20 Iron · 20 Gold</strong>, <strong>25 Iron/min</strong> upkeep.',
+          '<strong>Stats:</strong> <strong>250 HP</strong>, <strong>12 Dmg</strong>, speed between Melee &amp; Cavalry, <strong>2 Pop</strong>, <strong>20s</strong> train, <strong>20 Iron · 20 Gold</strong>, <strong>25 Iron/min</strong> upkeep.',
         ],
         england: [
           '<strong>Water Mobility:</strong> English villagers and military troops suffer <strong>no movement slowdown</strong> when crossing rivers, swamps, or marshes.',
@@ -1617,16 +1886,16 @@ window.AOE_I18N = (function () {
         ],
         rome: [
           '<strong>Special Building — Cart Grounds:</strong> Costs <strong>200 Wood · 50 Iron</strong> (600 HP, 4 tiles, 1 villager at a time).',
-          '<strong>Special Unit — Chariot:</strong> Two horses pulling a war chariot. <strong>300 HP</strong>, <strong>25 Dmg</strong>, faster than Cavalry, <strong>+12 bonus dmg vs Melee</strong> (+5 vs Villagers), <strong>3 Pop</strong>, <strong>30s</strong> train, <strong>40 Iron/min</strong> upkeep.',
+          '<strong>Special Unit — Chariot:</strong> Two horses pulling a war chariot. <strong>300 HP</strong>, <strong>12.5 Dmg</strong>, faster than Cavalry, <strong>+6 bonus dmg vs Melee</strong> (+2.5 vs Villagers), <strong>3 Pop</strong>, <strong>30s</strong> train, <strong>40 Iron/min</strong> upkeep.',
         ],
         greece: [
           '<strong>Special Building — Agoge:</strong> Costs <strong>200 Wood · 50 Iron</strong> (600 HP, 4 tiles, 1 villager at a time).',
-          '<strong>Special Unit — Spartan:</strong> <strong>200 HP</strong>, <strong>22 Dmg</strong> (+5 vs Archers), <strong>2 Pop</strong>, <strong>30s</strong> train, <strong>20 Iron/min</strong> upkeep.',
+          '<strong>Special Unit — Spartan:</strong> <strong>200 HP</strong>, <strong>11 Dmg</strong> (+2.5 vs Archers), <strong>2 Pop</strong>, <strong>30s</strong> train, <strong>20 Iron/min</strong> upkeep.',
           '<strong>Phalanx Bonus:</strong> Having <strong>8+ Spartans</strong> alive grants every Spartan <strong>+50 HP</strong> (<strong>250 HP</strong> total).',
         ],
         mali: [
           '<strong>Special Building — Elephant Training:</strong> Costs <strong>200 Wood · 50 Iron</strong> (600 HP, 4 tiles).',
-          '<strong>Special Unit — Elephant Rider:</strong> Very slow juggernaut with <strong>400 HP</strong> &amp; <strong>40 Dmg</strong> (+5 vs Melee/Villagers), <strong>5 Pop</strong>, <strong>40s</strong> train, <strong>50 Iron/min</strong> upkeep.',
+          '<strong>Special Unit — Elephant Rider:</strong> Very slow juggernaut with <strong>400 HP</strong> &amp; <strong>20 Dmg</strong> (+2.5 vs Melee/Villagers), <strong>5 Pop</strong>, <strong>40s</strong> train, <strong>50 Iron/min</strong> upkeep.',
         ],
         mongolia: [
           '<strong>No Melee Infantry:</strong> Cannot build <strong>Training Grounds</strong> or train Melee troops.',
@@ -1635,7 +1904,7 @@ window.AOE_I18N = (function () {
         ],
         persia: [
           '<strong>Special Building — Mosque:</strong> Costs <strong>200 Wood · 50 Iron</strong> (600 HP, 4 tiles).',
-          '<strong>Special Unit — Priest:</strong> <strong>50 HP</strong>, <strong>1 Dmg</strong>, <strong>4.0</strong> range, <strong>1 Pop</strong>, <strong>60s</strong> train, <strong>30 Iron/min</strong> upkeep.',
+          '<strong>Special Unit — Priest:</strong> <strong>50 HP</strong>, <strong>0.5 Dmg</strong>, <strong>4.0</strong> range, <strong>1 Pop</strong>, <strong>60s</strong> train, <strong>30 Iron/min</strong> upkeep.',
           '<strong>Conversion:</strong> Any enemy troop damaged by a Persian Priest that dies within <strong>30s</strong> converts to Persia (if pop is not capped).',
         ],
       },
@@ -1646,7 +1915,7 @@ window.AOE_I18N = (function () {
         ],
         france: [
           '<strong>特色兵种 — 重甲骑士：</strong>在<strong>马场</strong>训练（村民面板可同时选择训练骑兵或重甲骑士）。',
-          '<strong>属性：</strong><strong>250 生命</strong>、<strong>24 攻击</strong>、移速介于步兵与骑兵之间，占 <strong>2 人口</strong>，训练 <strong>20 秒</strong>、<strong>20 铁 · 20 金</strong>，维护费 <strong>25 铁/分钟</strong>（额外 +15）。',
+          '<strong>属性：</strong><strong>250 生命</strong>、<strong>12 攻击</strong>、移速介于步兵与骑兵之间，占 <strong>2 人口</strong>，训练 <strong>20 秒</strong>、<strong>20 铁 · 20 金</strong>，维护费 <strong>25 铁/分钟</strong>（额外 +15）。',
         ],
         england: [
           '<strong>水上机动：</strong>英格兰所有村民与军队在穿越河流、沼泽水域和湿地时<strong>完全不受减速影响</strong>。',
@@ -1660,16 +1929,16 @@ window.AOE_I18N = (function () {
         ],
         rome: [
           '<strong>专属建筑 — 战车场：</strong>造价 <strong>200 木 · 50 铁</strong>（600 生命，占 4 格，每次训练 1 人）。',
-          '<strong>特色兵种 — 罗马战车：</strong>双马牵引重型战车，<strong>300 生命</strong>、<strong>25 攻击</strong>、速度快于骑兵，对近战额外 <strong>+12 伤害</strong>（对村民 +5），占 <strong>3 人口</strong>，训练 <strong>30 秒</strong>，维护费 <strong>40 铁/分钟</strong>。',
+          '<strong>特色兵种 — 罗马战车：</strong>双马牵引重型战车，<strong>300 生命</strong>、<strong>12.5 攻击</strong>、速度快于骑兵，对近战额外 <strong>+6 伤害</strong>（对村民 +2.5），占 <strong>3 人口</strong>，训练 <strong>30 秒</strong>，维护费 <strong>40 铁/分钟</strong>。',
         ],
         greece: [
           '<strong>专属建筑 — 斯巴达演武场：</strong>造价 <strong>200 木 · 50 铁</strong>（600 生命，占 4 格）。',
-          '<strong>特色兵种 — 斯巴达战士：</strong>基础 <strong>200 生命</strong>、<strong>22 攻击</strong>（对弓手 +5），占 <strong>2 人口</strong>，训练 <strong>30 秒</strong>，维护费 <strong>20 铁/分钟</strong>。',
+          '<strong>特色兵种 — 斯巴达战士：</strong>基础 <strong>200 生命</strong>、<strong>11 攻击</strong>（对弓手 +2.5），占 <strong>2 人口</strong>，训练 <strong>30 秒</strong>，维护费 <strong>20 铁/分钟</strong>。',
           '<strong>方阵加成：</strong>同时存活 <strong>8 名及以上</strong>斯巴达时，所有斯巴达获得 <strong>+50 生命</strong>（总计 <strong>250 生命</strong>）。',
         ],
         mali: [
           '<strong>专属建筑 — 象训场：</strong>造价 <strong>200 木 · 50 铁</strong>（600 生命，占 4 格）。',
-          '<strong>特色兵种 — 战象骑手：</strong>移动缓慢但拥有<strong>双倍骑兵血量与攻击</strong>（<strong>400 生命</strong>、<strong>40 攻击</strong>，对近战/村民 +5），占 <strong>5 人口</strong>，训练 <strong>40 秒</strong>，维护费 <strong>50 铁/分钟</strong>。',
+          '<strong>特色兵种 — 战象骑手：</strong>移动缓慢但拥有<strong>双倍骑兵血量与攻击</strong>（<strong>400 生命</strong>、<strong>20 攻击</strong>，对近战/村民 +2.5），占 <strong>5 人口</strong>，训练 <strong>40 秒</strong>，维护费 <strong>50 铁/分钟</strong>。',
         ],
         mongolia: [
           '<strong>无近战步兵：</strong>无法建造<strong>训练场</strong>或训练普通近战兵。',
@@ -1678,7 +1947,7 @@ window.AOE_I18N = (function () {
         ],
         persia: [
           '<strong>专属建筑 — 清真寺：</strong>造价 <strong>200 木 · 50 铁</strong>（600 生命，占 4 格）。',
-          '<strong>特色兵种 — 波斯牧师：</strong><strong>50 生命</strong>、<strong>1 攻击</strong>、<strong>4.0 射程</strong>、占 <strong>1 人口</strong>，训练 <strong>60 秒</strong>，维护费 <strong>30 铁/分钟</strong>。',
+          '<strong>特色兵种 — 波斯牧师：</strong><strong>50 生命</strong>、<strong>0.5 攻击</strong>、<strong>4.0 射程</strong>、占 <strong>1 人口</strong>，训练 <strong>60 秒</strong>，维护费 <strong>30 铁/分钟</strong>。',
           '<strong>战阵转化：</strong>被波斯牧师攻击过的敌方士兵若在 <strong>30 秒内阵亡</strong>，只要人口未达上限将立即转化为波斯己方部队。',
         ],
       },
@@ -1689,7 +1958,7 @@ window.AOE_I18N = (function () {
         ],
         france: [
           '<strong>Unidad Única — Caballero Blindado:</strong> Entrenado en el <strong>Establo</strong> (junto con Caballería).',
-          '<strong>Estadísticas:</strong> <strong>250 HP</strong>, <strong>24 Daño</strong>, <strong>2 Pob.</strong>, <strong>20s</strong> entrenamiento, <strong>20 Hierro</strong>, <strong>25 Hierro/min</strong> mantenimiento.',
+          '<strong>Estadísticas:</strong> <strong>250 HP</strong>, <strong>12 Daño</strong>, <strong>2 Pob.</strong>, <strong>20s</strong> entrenamiento, <strong>20 Hierro</strong>, <strong>25 Hierro/min</strong> mantenimiento.',
         ],
         england: [
           '<strong>Movilidad Acuática:</strong> Los aldeanos y tropas inglesas <strong>no sufren ralentización</strong> en ríos, pantanos ni ciénagas.',
@@ -1703,16 +1972,16 @@ window.AOE_I18N = (function () {
         ],
         rome: [
           '<strong>Edificio Único — Taller de Carros:</strong> Cuesta <strong>200 Madera · 50 Hierro</strong> (600 HP, 4 casillas).',
-          '<strong>Unidad Única — Carro Romano:</strong> <strong>300 HP</strong>, <strong>25 Daño</strong>, más rápido que la Caballería, <strong>+12 daño vs Infantería</strong> (+5 vs Aldeanos), <strong>3 Pob.</strong>, <strong>30s</strong>, <strong>40 Hierro/min</strong>.',
+          '<strong>Unidad Única — Carro Romano:</strong> <strong>300 HP</strong>, <strong>12.5 Daño</strong>, más rápido que la Caballería, <strong>+6 daño vs Infantería</strong> (+2.5 vs Aldeanos), <strong>3 Pob.</strong>, <strong>30s</strong>, <strong>40 Hierro/min</strong>.',
         ],
         greece: [
           '<strong>Edificio Único — Agogé:</strong> Cuesta <strong>200 Madera · 50 Hierro</strong> (600 HP, 4 casillas).',
-          '<strong>Unidad Única — Espartano:</strong> <strong>200 HP</strong>, <strong>22 Daño</strong> (+5 vs Arqueros), <strong>2 Pob.</strong>, <strong>30s</strong>, <strong>20 Hierro/min</strong>.',
+          '<strong>Unidad Única — Espartano:</strong> <strong>200 HP</strong>, <strong>11 Daño</strong> (+2.5 vs Arqueros), <strong>2 Pob.</strong>, <strong>30s</strong>, <strong>20 Hierro/min</strong>.',
           '<strong>Bono de Falange:</strong> Con <strong>8 o más Espartanos</strong> vivos, todos ganan <strong>+50 HP</strong> (<strong>250 HP</strong>).',
         ],
         mali: [
           '<strong>Edificio Único — Campo de Elefantes:</strong> Cuesta <strong>200 Madera · 50 Hierro</strong> (600 HP, 4 casillas).',
-          '<strong>Unidad Única — Jinete de Elefante:</strong> Muy lento pero con <strong>400 HP</strong> y <strong>40 Daño</strong> (+5 vs Infantería), <strong>5 Pob.</strong>, <strong>40s</strong>, <strong>50 Hierro/min</strong>.',
+          '<strong>Unidad Única — Jinete de Elefante:</strong> Muy lento pero con <strong>400 HP</strong> y <strong>20 Daño</strong> (+2.5 vs Infantería), <strong>5 Pob.</strong>, <strong>40s</strong>, <strong>50 Hierro/min</strong>.',
         ],
         mongolia: [
           '<strong>Sin Infantería:</strong> No puede construir <strong>Cuartel</strong> ni entrenar Infantería.',
@@ -1721,7 +1990,7 @@ window.AOE_I18N = (function () {
         ],
         persia: [
           '<strong>Edificio Único — Mezquita:</strong> Cuesta <strong>200 Madera · 50 Hierro</strong> (600 HP, 4 casillas).',
-          '<strong>Unidad Única — Sacerdote:</strong> <strong>50 HP</strong>, <strong>1 Daño</strong>, alcance <strong>4.0</strong>, <strong>1 Pob.</strong>, <strong>60s</strong>, <strong>30 Hierro/min</strong>.',
+          '<strong>Unidad Única — Sacerdote:</strong> <strong>50 HP</strong>, <strong>0.5 Daño</strong>, alcance <strong>4.0</strong>, <strong>1 Pob.</strong>, <strong>60s</strong>, <strong>30 Hierro/min</strong>.',
           '<strong>Conversión:</strong> Toda tropa enemiga dañada por un Sacerdote que muera en los siguientes <strong>30s</strong> se une a Persia (si hay población disponible).',
         ],
       },
@@ -1740,7 +2009,7 @@ window.AOE_I18N = (function () {
             <section class="rules-card">
               <h3>初始配置与资源采集（含金矿系统）</h3>
               <ul class="rules-list">
-                <li><strong>开局配置：</strong>每个帝国开局拥有 <strong>1 座基地</strong>、<strong>2 名村民</strong>（45 生命）、<strong>50 食物</strong>、<strong>0 木材</strong>、<strong>0 铁矿</strong>、<strong>0 金子</strong>，人口 <strong>2 / 5</strong>。</li>
+                <li><strong>开局模式（经典 / 死斗）：</strong><strong>经典模式</strong>开局拥有 <strong>1 基地</strong>、<strong>2 村民</strong>（45 生命）、<strong>50 食物</strong>（2/5 人口）；<strong>死斗模式</strong>每名玩家与 AI 开局即获 <strong>1 基地 + 10 小屋</strong>（55 人口上限，印度 75）、<strong>10 村民</strong>、<strong>1000 木材</strong>、<strong>2000 铁矿</strong>、<strong>1000 食物</strong>、<strong>500 金子</strong>！</li>
                 <li><strong>出生资源保障：</strong>每个出生点附近均保证生成<strong>树林群</strong>（10 棵一组）、<strong>浆果丛</strong>以及 <strong>1 座 4 格小金山</strong>。</li>
                 <li><strong>木材与食物：</strong>每棵树产 <strong>+5 木材</strong>，每丛浆果产 <strong>+5 食物</strong>（耗时 3 秒）。地图定期再生树群，确保资源不断档。</li>
                 <li><strong>金矿与矿工：</strong>建造<strong>金矿场</strong>（<strong>50 木材</strong>）可将村民训练为<strong>矿工</strong>（<strong>10 秒</strong>）。矿工专门前往地图上的 <strong>4 格小金山</strong>（每座储量 <strong>500 金子</strong>）挖金，每次开采 <strong>+5 金子</strong>并运回基地或金矿场；<strong>每采完一座小金山，地图会自动刷新一座新的 500 金小金山</strong>！</li>
@@ -1753,7 +2022,7 @@ window.AOE_I18N = (function () {
                 <li><strong>食物消耗（60秒）：</strong>每分钟扣除等同于<strong>当前人口数</strong>的食物；若扣除前食物不足，将立刻触发饥荒并<strong>损失一半人口</strong>（小屋上限不变）。</li>
                 <li><strong>军费维护（60秒）：</strong>每名士兵每分钟消耗铁矿（常规 <strong>10 铁/分钟</strong>，详见兵种页）；铁矿不足时未支付的士兵将解散。</li>
                 <li><strong>基地被毁：</strong>可花费 <strong>1000 木材</strong>重建基地，但无基地期间无法训练新村民。</li>
-                <li><strong>组队模式：</strong>开启组队模式后，同队盟友互不攻击、共享迷雾视野，摧毁全部敌方队伍基地或消灭全部敌队即可共同获胜。</li>
+                <li><strong>组队模式与队友送资源：</strong>开启组队模式后，同队盟友互不攻击、共享迷雾视野，且可点击左侧<strong>「送资源」</strong>按钮直接免税赠送木材、铁矿、金子或食物给同队队友；摧毁全部敌方队伍基地或消灭全部敌队即可共同获胜。</li>
               </ul>
             </section>
             <section class="rules-card">
@@ -1785,7 +2054,7 @@ window.AOE_I18N = (function () {
             <section class="rules-card">
               <h3>Inicio, Recursos y Minería de Oro</h3>
               <ul class="rules-list">
-                <li><strong>Comienzo:</strong> Cada imperio empieza con <strong>1 Base</strong>, <strong>2 Aldeanos</strong> (45 HP), <strong>50 Comida</strong>, <strong>0 Madera</strong>, <strong>0 Hierro</strong>, <strong>0 Oro</strong> y <strong>2 / 5 Población</strong>.</li>
+                <li><strong>Modos de Juego (Clásico / Deathmatch):</strong> En <strong>Clásico</strong> empiezas con <strong>1 Base</strong>, <strong>2 Aldeanos</strong> y <strong>50 Comida</strong> (2/5 Pob.). En <strong>Deathmatch</strong> cada jugador e IA inicia con <strong>1 Base + 10 Cabañas</strong> (55 Pob., India 75), <strong>10 Aldeanos</strong>, <strong>1000 Madera</strong>, <strong>2000 Hierro</strong>, <strong>1000 Comida</strong> y <strong>500 Oro</strong>.</li>
                 <li><strong>Madera y Comida:</strong> Cada árbol da <strong>+5 Madera</strong> y cada arbusto da <strong>+5 Comida</strong> (3s). Los árboles se regeneran en grupos de 10.</li>
                 <li><strong>Oro y Mineros:</strong> Construye una <strong>Mina de Oro</strong> (<strong>50 Madera</strong>) para entrenar <strong>Mineros</strong> (<strong>10s</strong>). Los Mineros extraen <strong>+5 Oro</strong> por viaje de las <strong>Montañas de Oro de 4 casillas</strong> (<strong>500 Oro</strong> cada una); <strong>al agotarse una, aparece una nueva automáticamente</strong>.</li>
                 <li><strong>Tropas Avanzadas (20 Oro):</strong> Todas las tropas salvo Aldeano, Minero, Infantería y Arquero requieren <strong>20 Oro</strong> base además de su costo en Hierro.</li>
@@ -1826,7 +2095,7 @@ window.AOE_I18N = (function () {
           <section class="rules-card">
             <h3>Starting Setup, Resources &amp; Gold Mining</h3>
             <ul class="rules-list">
-              <li><strong>Start of Match:</strong> Every empire starts with <strong>1 Base</strong>, <strong>2 Villagers</strong> (45 HP each), <strong>50 Food</strong>, <strong>0 Wood</strong>, <strong>0 Iron</strong>, <strong>0 Gold</strong>, and <strong>2 / 5 Population</strong>.</li>
+              <li><strong>Game Modes (Classic &amp; Deathmatch):</strong> In <strong>Classic</strong>, every empire starts with <strong>1 Base</strong>, <strong>2 Villagers</strong> (45 HP), and <strong>50 Food</strong> (2/5 Pop). In <strong>Deathmatch</strong>, every player &amp; AI starts with <strong>1 Base + 10 Huts</strong> (55 Pop Cap, India 75), <strong>10 Villagers</strong>, <strong>1,000 Wood</strong>, <strong>2,000 Iron</strong>, <strong>1,000 Food</strong>, and <strong>500 Gold</strong>!</li>
               <li><strong>Wood &amp; Food:</strong> Each tree gives <strong>+5 Wood</strong> and each berry bush gives <strong>+5 Food</strong> (3s). Trees periodically regrow in groups of 10.</li>
               <li><strong>Gold Mountains &amp; Miners:</strong> Every map spawns multiple <strong>4-tile (2×2) Gold Mountains</strong> holding <strong>500 Gold</strong> each (1 guaranteed near every Base). Build a <strong>Gold Mine</strong> (<strong>50 Wood</strong>) to train <strong>Miners</strong> (<strong>10s</strong>) who mine <strong>+5 Gold per trip</strong> and carry it back to your Base or Gold Mine. <strong>Whenever a Gold Mountain is depleted, a new 500-Gold Mountain automatically spawns on the map!</strong></li>
               <li><strong>20-Gold Elite Troop Rule:</strong> All advanced &amp; special troops (every unit except Villagers, Miners, Melee Troops, and Archers — i.e., Cavalry, Knight, Chariot, Spartan, Elephant Rider, and Priest) require <strong>20 Gold</strong> in addition to their Iron training cost!</li>
@@ -1837,7 +2106,7 @@ window.AOE_I18N = (function () {
             <ul class="rules-list">
               <li><strong>60s Food Upkeep:</strong> Every minute, Food decreases by your <strong>current population</strong>. If you do not have enough Food <em>before subtracting</em>, you immediately <strong>lose half your population</strong>.</li>
               <li><strong>60s Iron Upkeep:</strong> Every military troop costs Iron per minute (<strong>10 Iron/min</strong> standard; unpaid troops disband).</li>
-              <li><strong>Defeat &amp; Victory:</strong> Lose if your entire population dies. Win by eliminating all rivals or destroying all rival Bases. In <strong>Team Mode</strong>, allies share vision, never attack each other, and win together.</li>
+              <li><strong>Defeat &amp; Victory &amp; Allied Tribute:</strong> Lose if your entire population dies. Win by eliminating all rivals or destroying all rival Bases. In <strong>Team Mode</strong>, allies share vision, never attack each other, can send Wood/Iron/Gold/Food directly to teammates with 0% tax via the <strong>Tribute</strong> button, and win together.</li>
             </ul>
           </section>
           <section class="rules-card">
@@ -1851,7 +2120,7 @@ window.AOE_I18N = (function () {
           <section class="rules-card">
             <h3>Squads (1–10) &amp; Hotkeys</h3>
             <ul class="rules-list">
-              <li><strong>Box Select:</strong> Hold <strong>Right-Click &amp; Drag</strong> to box up to <strong>10 units</strong>.</li>
+              <li><strong>Box Select &amp; Double-Click:</strong> Hold <strong>Right-Click &amp; Drag</strong> to box up to <strong>10 units</strong>, or <strong>Double-Click / Double-Tap</strong> an unsquaded unit to instantly group up to <strong>10 unsquaded units of the same type</strong> without stealing from existing squads.</li>
               <li><strong>Assign &amp; Recall:</strong> Press <span class="rules-kbd">1</span>–<span class="rules-kbd">9</span> or <span class="rules-kbd">0</span> (Squad 10) to save/recall, then move as 1 unit or click <strong>Disband</strong>.</li>
             </ul>
           </section>
@@ -1950,20 +2219,20 @@ window.AOE_I18N = (function () {
       const counters =
         currentLang === 'zh'
           ? [
-              ['骑兵克制近战', '骑兵、重甲骑士、战象对近战和村民造成 <strong>+5 额外伤害</strong>；罗马<strong>战车</strong>对近战高达 <strong>+12 伤害</strong>！'],
-              ['弓手克制骑乘', '弓箭手在 <strong>3.0+ 格</strong>外对骑兵、骑士、战车、战象造成 <strong>+5 额外伤害</strong>（站高地更远）。'],
-              ['近战克制弓手', '近战兵与希腊斯巴达近身后对弓箭手造成 <strong>+5 额外伤害</strong>。'],
+              ['骑兵克制近战', '骑兵、重甲骑士、战象对近战和村民造成 <strong>+2.5 额外伤害</strong>；罗马<strong>战车</strong>对近战高达 <strong>+6 伤害</strong>！'],
+              ['弓手克制骑乘', '弓箭手在 <strong>3.0+ 格</strong>外对骑兵、骑士、战车、战象造成 <strong>+2.5 额外伤害</strong>（站高地更远）。'],
+              ['近战克制弓手', '近战兵与希腊斯巴达近身后对弓箭手造成 <strong>+2.5 额外伤害</strong>。'],
             ]
           : currentLang === 'es'
           ? [
-              ['Caballería vence a Infantería', 'Caballería, Caballeros y Elefantes infligen <strong>+5 daño</strong> vs Infantería/Aldeanos; los <strong>Carros</strong> infligen <strong>+12</strong>.'],
-              ['Arqueros vencen a Montados', 'Arqueros infligen <strong>+5 daño</strong> contra Caballería, Caballeros, Carros y Elefantes desde <strong>3.0+ casillas</strong>.'],
-              ['Infantería vence a Arqueros', 'Infantería y Espartanos infligen <strong>+5 daño</strong> extra contra Arqueros cuerpo a cuerpo.'],
+              ['Caballería vence a Infantería', 'Caballería, Caballeros y Elefantes infligen <strong>+2.5 daño</strong> vs Infantería/Aldeanos; los <strong>Carros</strong> infligen <strong>+6</strong>.'],
+              ['Arqueros vencen a Montados', 'Arqueros infligen <strong>+2.5 daño</strong> contra Caballería, Caballeros, Carros y Elefantes desde <strong>3.0+ casillas</strong>.'],
+              ['Infantería vence a Arqueros', 'Infantería y Espartanos infligen <strong>+2.5 daño</strong> extra contra Arqueros cuerpo a cuerpo.'],
             ]
           : [
-              ['Cavalry Counters Melee', 'Cavalry, Knights, and Elephants deal <strong>+5 bonus dmg</strong> to Melee &amp; Villagers. Roman <strong>Chariots</strong> deal <strong>+12 bonus dmg</strong> to Melee!'],
-              ['Archers Counter Mounted', 'Archers deal <strong>+5 bonus dmg</strong> to Cavalry, Knights, Chariots, and Elephant Riders from <strong>3.0+ tiles</strong> away.'],
-              ['Melee Counters Archers', 'Melee Troops and Greek Spartans deal <strong>+5 bonus dmg</strong> to Archers once they close the distance.'],
+              ['Cavalry Counters Melee', 'Cavalry, Knights, and Elephants deal <strong>+2.5 bonus dmg</strong> to Melee &amp; Villagers. Roman <strong>Chariots</strong> deal <strong>+6 bonus dmg</strong> to Melee!'],
+              ['Archers Counter Mounted', 'Archers deal <strong>+2.5 bonus dmg</strong> to Cavalry, Knights, Chariots, and Elephant Riders from <strong>3.0+ tiles</strong> away.'],
+              ['Melee Counters Archers', 'Melee Troops and Greek Spartans deal <strong>+2.5 bonus dmg</strong> to Archers once they close the distance.'],
             ];
 
       const rows = unitOrder
@@ -2123,9 +2392,41 @@ window.AOE_I18N = (function () {
   function getReleaseNotesHtml(escapeHtml) {
     const RELEASES = [
       {
-        version: 'v3.0.0',
+        version: 'v3.1.0',
         date: '2026-12-13',
         latest: true,
+        tag: { en: 'Astro 3D · Full Parity', zh: 'Astro 3D · 全面同步', es: 'Astro 3D · Paridad Total' },
+        title: {
+          en: 'Deathmatch Mode, Game Mode Picker, Direct Building Training, Match Stats, Double-Click Squads & Allied Tribute in 3D',
+          zh: '3D 版全面同步：死斗模式与模式选择弹窗、建筑直接征兵、战绩统计页、双击编队、队友免税送资源与全局半伤平衡',
+          es: 'Modo Deathmatch, Selector de Modo, Entrenamiento Directo, Estadísticas, Doble Clic y Tributo Aliado en 3D',
+        },
+        items: {
+          en: [
+            '<strong>Game Mode Selection Button &amp; Deathmatch Mode</strong>: Added the dedicated <strong>Game Mode</strong> button &amp; picker modal in Main Menu &amp; Multiplayer Lobby (<strong>Classic</strong> vs <strong>Deathmatch</strong>: 1 Base + 10 Huts, 10 Villagers, 1,000 Wood, 2,000 Iron, 1,000 Food, 500 Gold for every player &amp; AI, with 300-Hut 3D instancing headroom).',
+            '<strong>Direct Military Building Training &amp; Unlimited Per-Type Scaling</strong>: Click any owned 3D military building to summon a villager straight from your nearest Base who marches over and trains automatically, with clear missing-resource indicators and zero per-unit-type caps.',
+            '<strong>Post-Game Match Statistics &amp; Return-to-Menu Fix</strong>: Added the 4-tab All-Empires Match Stats modal (Overview / Military / Economy / Empire + MVPs) and fixed the unclickable end-of-game Return to Main Screen button.',
+            '<strong>Unsquaded-First Double-Click Auto-Squadding</strong>: Double-click or double-tap any 3D unit to group up to 10 unsquaded same-type units without stealing from existing squads.',
+            '<strong>Allied Resource Tribute (0% Tax) &amp; 50% Global Damage Balance</strong>: Team Mode allies can send Wood, Iron, Gold, or Food directly via the Tribute drawer, and all unit/tower damage is balanced to 50% for longer 3D tactical battles.',
+          ],
+          zh: [
+            '<strong>游戏模式选择按钮 &amp; 死斗模式（Deathmatch）</strong>：主菜单与 10 人联机大厅新增<strong>「游戏模式」</strong>弹窗（经典模式 vs 死斗模式：每名玩家与 AI 开局即获 1 基地 + 10 小屋、10 村民、1000 木、2000 铁、1000 粮、500 金，3D 小屋实例化上限同步扩容至 300）。',
+            '<strong>点击 3D 军事建筑直接征兵</strong>：点击任意己方军事建筑即可由最近基地自动召唤村民奔赴训练，无单兵种数量上限，并清晰提示缺失的铁/金/人口。',
+            '<strong>战后全帝国战绩统计 &amp; 修复返回主菜单按钮</strong>：结算弹窗新增 4 标签页战绩统计与 MVP 榜单，并彻底修复终局无法点击返回主菜单的问题。',
+            '<strong>未编队优先双击自动编队</strong>：双击任意 3D 单位自动集结最多 10 名同类型未编队单位，连续双击可干净拆分 20 人的军团。',
+            '<strong>队友免税直接送资源 &amp; 全局伤害减半</strong>：组队模式支持左侧免税送资源面板，全体兵种与箭塔伤害减半以拉长 3D 战术拉扯空间。',
+          ],
+          es: [
+            '<strong>Selector de Modo y Deathmatch en 3D</strong>: Botón y ventana de modo (Clásico vs Deathmatch: 1 Base + 10 Cabañas, 10 Aldeanos, 1000M / 2000H / 1000C / 500O).',
+            '<strong>Entrenamiento Directo desde Edificios y Estadísticas</strong>: Entrena desde cualquier edificio militar 3D, consulta el marcador de 4 pestañas al final y regresa al menú sin bloqueos.',
+            '<strong>Doble Clic Inteligente, Tributo Aliado (0%) y 50% Daño Global</strong>: Agrupa hasta 10 unidades sin escuadrón del mismo tipo, envía recursos a aliados y disfruta combates 3D más tácticos.',
+          ],
+        },
+      },
+      {
+        version: 'v3.0.0',
+        date: '2026-12-13',
+        latest: false,
         tag: { en: '3D WebGL2 Engine', zh: 'WebGL2 全3D引擎', es: 'Motor 3D WebGL2' },
         title: {
           en: 'Full 3D Heightfield World, 13 3D Buildings, 12 3D Units, 2-Tier LOD & 360° Camera',
@@ -2134,19 +2435,166 @@ window.AOE_I18N = (function () {
         },
         items: {
           en: [
-            '<strong>PBR 3D Heightfield Terrain &amp; GPU Fog of War</strong>: Eliminated 1080p bitmap stretching with continuous 32×32 3D heightfield chunks, procedural grass/cliff/shore shaders, animated water, 4-tile crystalline Gold Mountains, and 0ms GPU feathered Fog of War.',
-            '<strong>13 Distinct 3D Buildings &amp; 12 Distinct 3D Units</strong>: Every building &amp; unit rebuilt as stylized low-poly 3D models batched via custom <code>aTeamMask</code> <code>InstancedMesh</code> (plus external <code>.glb</code> override loader), with 3D selection rings, 3D HP bars, idle <code>!</code> beacons, parabolic arrows &amp; building fire/smoke.',
-            '<strong>32×32 2-Tier Forest LOD, 360° Camera &amp; 3D Spatial Audio</strong>: Distance-driven tree LOD slashes dense Forest GPU triangles by ~75%; rotate freely with <code>Q/E/R</code> or HUD buttons, toggle <code>3D / 2D</code> live anytime with 100% Multiplayer compatibility.',
+            '<strong>PBR 3D Heightfield Terrain &amp; GPU Fog of War</strong>: Continuous 32×32 3D heightfield chunks, procedural grass/cliff/shore shaders, animated water, 4-tile crystalline Gold Mountains, and 0ms GPU feathered Fog of War.',
+            '<strong>13 Distinct 3D Buildings &amp; 12 Distinct 3D Units</strong>: Stylized low-poly 3D models batched via custom <code>aTeamMask</code> <code>InstancedMesh</code> (plus external <code>.glb</code> override loader), 3D selection rings, 3D HP bars, idle <code>!</code> beacons, parabolic arrows &amp; building fire/smoke.',
+            '<strong>32×32 2-Tier Forest LOD, 360° Camera &amp; 3D Spatial Audio</strong>: Distance-driven tree LOD, <code>Q/E/R</code> 360° rotation, and instant <code>3D / 2D</code> live toggle.',
           ],
           zh: [
-            '<strong>PBR 3D 高度场地形 &amp; GPU 羽化迷雾</strong>：彻底告别 1080p 像素拉伸，以 32×32 连续 3D 高度场、草地/悬崖/水岸程序化着色器、动态波纹水体、发光水晶 4 格金山与 0ms GPU 战争迷雾重构全图。',
-            '<strong>13 种独立 3D 建筑 + 12 种独立 3D 兵种</strong>：全部建筑与兵种（含蒙古骑射手、罗马双马战车、马里战象、埃及木乃伊等）重构为风格化低模 3D 资产，采用 <code>aTeamMask</code> 单 Draw Call 实例化渲染（并预留 <code>.glb</code> 外部骨骼模型热替换接口），配 3D 血条、闲置 <code>!</code> 提示、3D 抛物线箭矢与受损火焰粒子。',
-            '<strong>32×32 二级距离 LOD 密林、360° 旋转镜头 &amp; 3D 空间音效</strong>：按距离自动切换密林高精度/低模 LOD 大幅降低核显压力；支持 <code>Q/E/R</code> 或小地图下方按钮 360° 旋转视角，并保留一键 <code>3D / 2D</code> 实时切换，多人联机协议 100% 兼容。',
+            '<strong>PBR 3D 高度场地形 &amp; GPU 羽化迷雾</strong>：32×32 连续 3D 高度场、程序化草地/悬崖/水岸着色器、动态水体、发光水晶 4 格金山与 0ms GPU 战争迷雾。',
+            '<strong>13 种独立 3D 建筑 + 12 种独立 3D 兵种</strong>：全部建筑与兵种重构为 <code>aTeamMask</code> 单 Draw Call 实例化 3D 资产（支持 <code>.glb</code> 热替换），配 3D 血条、闲置 <code>!</code> 提示与火焰粒子。',
+            '<strong>32×32 二级 LOD 密林、360° 旋转镜头 &amp; 空间音效</strong>：支持 <code>Q/E/R</code> 自由旋转与一键 <code>3D / 2D</code> 切换。',
           ],
           es: [
-            '<strong>Terreno 3D PBR y Niebla de Guerra en GPU</strong>: Adiós al escalado borroso en 1080p con mallas 3D continuas 32×32, agua animada, Montañas de Oro cristalinas y niebla en GPU.',
-            '<strong>13 Edificios 3D y 12 Unidades 3D</strong>: Todos los edificios y unidades reconstruidos en 3D con <code>InstancedMesh</code>, barras de vida 3D, flechas parabólicas, fuego/humo y soporte para modelos <code>.glb</code>.',
-            '<strong>LOD de Bosque 32×32, Cámara 360° y Audio Espacial 3D</strong>: Rota la cámara con <code>Q/E/R</code> y cambia entre <code>3D / 2D</code> en cualquier momento con compatibilidad multijugador total.',
+            '<strong>Terreno 3D PBR y Niebla en GPU</strong>: Mallas 3D continuas 32×32, agua animada, Montañas de Oro cristalinas y niebla en GPU.',
+            '<strong>13 Edificios 3D y 12 Unidades 3D</strong>: <code>InstancedMesh</code> con barras 3D, flechas parabólicas, fuego/humo y soporte <code>.glb</code>.',
+            '<strong>LOD de Bosque 32×32, Cámara 360° y Audio Espacial 3D</strong>: Rotación <code>Q/E/R</code> y cambio en vivo <code>3D / 2D</code>.',
+          ],
+        },
+      },
+      {
+        version: 'v2.12.0',
+        date: '2026-12-13',
+        latest: false,
+        tag: { en: 'Game Modes · Deathmatch', zh: '游戏模式 · 死斗模式', es: 'Modos · Deathmatch' },
+        title: {
+          en: 'Game Mode Selection Button & Modal — Classic Mode + New Deathmatch Mode',
+          zh: '新增游戏模式选择按钮与弹窗：经典模式 & 全新死斗模式（Deathmatch）',
+          es: 'Botón de Selección de Modo — Modo Clásico + Nuevo Modo Deathmatch',
+        },
+        items: {
+          en: [
+            '<strong>Dedicated Game Mode Selection Button &amp; Modal</strong>: Click the new <strong>Game Mode</strong> button in the Main Menu or Multiplayer Lobby to open the visual mode picker with full starting breakdowns (Host controls mode live for up to 10 multiplayer players).',
+            '<strong>Classic Mode</strong>: Preserves the original build-from-scratch Age of Empires start (<strong>1 Base · 2 Villagers · 50 Food · 2/5 Pop</strong>).',
+            '<strong>Deathmatch Mode</strong>: Every player and AI starts with <strong>1 Base + 10 Huts</strong> (55 Pop Cap; India 75), <strong>10 Villagers</strong>, <strong>1,000 Wood</strong>, <strong>2,000 Iron</strong>, <strong>1,000 Food</strong>, and <strong>500 Gold</strong> — jumping straight into rapid expansion and massive army clashes.',
+          ],
+          zh: [
+            '<strong>全新游戏模式选择按钮与弹窗</strong>：主菜单与多人房间均新增<strong>「游戏模式」</strong>选择按钮，点击打开模式详情卡片弹窗（多人房主可实时切换并同步给全体 10 名玩家）。',
+            '<strong>经典模式（Classic）</strong>：保留传统从零开荒体验（<strong>1 基地 · 2 村民 · 50 食物 · 2/5 人口</strong>）。',
+            '<strong>死斗模式（Deathmatch）</strong>：每位玩家与 AI 开局直接拥有 <strong>1 基地 + 10 座小屋</strong>（55 人口上限，印度 75）、<strong>10 名村民</strong>、<strong>1,000 木材</strong>、<strong>2,000 铁矿</strong>、<strong>1,000 食物</strong>、<strong>500 金子</strong>，开局即刻爆发大规模会战！',
+          ],
+          es: [
+            '<strong>Botón y Ventana de Modo de Juego</strong>: Nuevo botón en el Menú Principal y la Sala Multijugador para elegir entre modos con desglose completo.',
+            '<strong>Modo Clásico</strong>: Inicio tradicional desde cero (<strong>1 Base · 2 Aldeanos · 50 Comida</strong>).',
+            '<strong>Modo Deathmatch</strong>: Cada jugador e IA inicia con <strong>1 Base + 10 Cabañas</strong>, <strong>10 Aldeanos</strong>, <strong>1,000 Madera</strong>, <strong>2,000 Hierro</strong>, <strong>1,000 Comida</strong> y <strong>500 Oro</strong>.',
+          ],
+        },
+      },
+      {
+        version: 'v2.11.0',
+        date: '2026-12-13',
+        latest: false,
+        tag: { en: 'Direct Building Training', zh: '建筑直接征兵', es: 'Entrenamiento Directo' },
+        title: {
+          en: 'Direct Military Building Troop Training (Auto-Summon from Base) & Unlimited Per-Type Army Scaling',
+          zh: '点击军事建筑直接征兵（基地自动召唤村民前往训练）& 解除卡站隐患、不限单一兵种数量',
+          es: 'Entrenamiento Directo desde Edificios Militares (Reclutamiento desde Base)',
+        },
+        items: {
+          en: [
+            '<strong>Train Troops Directly From Military Buildings</strong>: Click any owned Barracks, Archery Academy, Horse Field (Cavalry + France Knight), Gold Mine, Cart Grounds, Agoge, Elephant Training, or Mosque and press <strong>Train &lt;Unit&gt;</strong> — your nearest Base automatically summons a new villager who marches straight over and trains into that troop (100% Multiplayer synced, with full Iron/Gold refund if canceled or destroyed).',
+            '<strong>Zero Per-Type Troop Cap &amp; Clear Requirement Feedback</strong>: Confirmed no cap on how many of any single troop type (including Cavalry) you can field up to your Empire Pop Cap (150 / India 170), hardened station occupancy against stale idle villagers, and upgraded both Villager and Building popups to state the exact missing resource or pop space (e.g., <em>Need 20 Gold</em> / <em>Need 15 Iron</em> / <em>Need 2 Pop</em>).',
+          ],
+          zh: [
+            '<strong>点击军事建筑直接征兵</strong>：点击任意己方训练场、箭术学院、马场（含法兰西重甲骑士）、金矿场或文明专属兵营，直接点击<strong>「训练 XX」</strong>，最近的基地会自动召唤 1 名新村民并自动奔赴该建筑完成训练（支持 10 人联机，若建筑/基地被毁自动退还铁矿与金子）。',
+            '<strong>确保无单兵种上限 &amp; 清晰提示缺失条件</strong>：确认骑兵等任意单一兵种均无数量上限（仅受帝国总人口上限 150 / 印度 170 制约）；修复了闲置状态可能误占训练位的隐患，并在村民/建筑按钮上直接标明具体缺口（如「需 20 金子」「需 15 铁矿」「人口不足」）。',
+          ],
+          es: [
+            '<strong>Entrenamiento Directo desde Edificios</strong>: Haz clic en cualquier cuartel, establo, academia, mina de oro o edificio exclusivo para que tu Base invoque un aldeano que irá automáticamente a entrenar esa tropa.',
+            '<strong>Sin Límite por Tipo de Tropa</strong>: Puedes entrenar tantas unidades del mismo tipo (incluida Caballería) como permita tu límite de población, con avisos claros de Oro/Hierro/Población.',
+          ],
+        },
+      },
+      {
+        version: 'v2.10.0',
+        date: '2026-12-13',
+        latest: false,
+        tag: { en: 'Match Stats & Fix', zh: '战后统计与修复', es: 'Estadísticas y Fix' },
+        title: {
+          en: 'Post-Game Match Statistics Scoreboard & End-Game Return to Main Screen Fix',
+          zh: '战后全维度战绩统计页 & 修复终局“返回主菜单”无法点击问题',
+          es: 'Página de Estadísticas Post-Partida y Corrección de Volver al Menú',
+        },
+        items: {
+          en: [
+            '<strong>Post-Game Match Statistics Page</strong>: Click <strong>Match Stats</strong> on the Victory/Defeat screen to inspect your personal summary cards, MVP highlights, and the 4-tab All-Empires Scoreboard (<strong>Overview / Military / Economy / Empire</strong>: Kills, Losses, Damage Dealt, Buildings Destroyed, Conversions, Wood/Iron/Gold/Food Acquired, Tribute Sent/Received, Peak Pop, Units Trained &amp; Buildings Built — fully synced in Multiplayer).',
+            '<strong>Fixed Unclickable End-Game Menu Button</strong>: Fixed an ID mismatch in the tablet fullscreen input shield (<code>gameover-modal</code>) that previously marked the Victory/Defeat modal <code>inert</code> and blocked clicks on <strong>Return to Main Screen</strong> and <strong>Play Again</strong>.',
+          ],
+          zh: [
+            '<strong>战后统计与全帝国排行榜</strong>：对局结束后点击<strong>「战绩统计」</strong>即可查看个人战绩摘要卡片、全场 MVP（最高击杀/最高输出/最强经济）以及 4 个分类标签页（<strong>总览 / 军事 / 经济 / 帝国发展</strong>），完整记录击杀、战损、总伤害、拆毁建筑、牧师转化、木/铁/金/粮累计采集、送收资源、峰值人口与训练/建造总数（单人与 10 人联机同步）。',
+            '<strong>修复终局「返回主菜单」无法点击</strong>：修复了平板全屏防误触护盾中弹窗 ID 拼写不一致导致的 <code>gameover-modal</code> 被施加 <code>inert</code> 锁定问题，现在胜利/失败弹窗的所有按钮均可正常点击返回主大厅。',
+          ],
+          es: [
+            '<strong>Página de Estadísticas Post-Partida</strong>: Haz clic en <strong>Estadísticas</strong> al terminar la partida para ver bajas, pérdidas, daño infligido, edificios destruidos, recursos obtenidos, tributos y población máxima de todos los imperios.',
+            '<strong>Corrección de Volver al Menú</strong>: Se corrigió el bloqueo <code>inert</code> en la pantalla de Victoria/Derrota que impedía pulsar <strong>Volver al Menú Principal</strong> al final de cada partida.',
+          ],
+        },
+      },
+      {
+        version: 'v2.9.2',
+        date: '2026-12-13',
+        latest: false,
+        tag: { en: 'Smart Auto-Squad', zh: '智能未编队优先', es: 'Escuadrón Inteligente' },
+        title: {
+          en: 'Unsquaded-First Double-Click Grouping (Clean 10 + 10 Army Splitting)',
+          zh: '双击编组优先选取未编队同兵种（大军轻松拆分成多队）',
+          es: 'Doble Clic Prioriza Unidades Sin Escuadrón',
+        },
+        items: {
+          en: [
+            '<strong>Unsquaded-First Priority</strong>: Double-clicking an unsquaded unit now strictly groups up to <strong>10 unsquaded same-type units</strong> without pulling units out of existing saved squads — making it effortless to split 20 Melee Troops into Squad 1 (10) + Squad 2 (10) in two quick double-clicks.',
+          ],
+          zh: [
+            '<strong>未编队单位优先</strong>：双击尚未编队的己方单位时，只选取同样<strong>尚未编队</strong>的同类型单位（最多 10 人），绝不抢占已有编队成员——例如 20 名近战兵可双击编成 1 队（10 人），再双击另一名未编队近战兵即可直接编成 2 队（剩余 10 人）。',
+          ],
+          es: [
+            '<strong>Prioridad Sin Escuadrón</strong>: Hacer doble clic en una unidad sin escuadrón agrupa hasta <strong>10 unidades del mismo tipo que aún no estén en un escuadrón</strong>, permitiendo dividir 20 tropas en Escuadrón 1 (10) + Escuadrón 2 (10) sin solapamientos.',
+          ],
+        },
+      },
+      {
+        version: 'v2.9.1',
+        date: '2026-12-13',
+        latest: false,
+        tag: { en: 'Unit Control QoL', zh: '编队操控升级', es: 'Control de Unidades' },
+        title: {
+          en: 'Double-Click Same-Type Auto-Squadding (Up to 10 Units)',
+          zh: '双击单位自动同兵种编组（最多 10 人）',
+          es: 'Doble Clic para Agrupar Hasta 10 Unidades del Mismo Tipo',
+        },
+        items: {
+          en: [
+            '<strong>Double-Click / Double-Tap Auto-Group</strong>: Double-clicking (or double-tapping on tablet) any owned unit instantly selects and groups up to <strong>10 nearest living units of the same type</strong> into an active Squad ready for <strong>Go / Attack / Stop / Disband</strong> or hotkey binding (<code>1–9, 0</code>).',
+          ],
+          zh: [
+            '<strong>双击自动同类型编组</strong>：左键双击（或平板双击）任意己方单位（村民、矿工或各类兵种），自动选取最近的最多 <strong>10 名同类型单位</strong>编成一队，立即弹出编队面板支持一键行军、强攻、停止、解散或绑定快捷键（<code>1–9, 0</code>）。',
+          ],
+          es: [
+            '<strong>Doble Clic / Doble Toque para Agrupar</strong>: Haz doble clic o doble toque en cualquier unidad propia para agrupar automáticamente hasta <strong>10 unidades cercanas del mismo tipo</strong> en un escuadrón listo para dar órdenes o asignar a teclas (<code>1–9, 0</code>).',
+          ],
+        },
+      },
+      {
+        version: 'v2.9.0',
+        date: '2026-12-13',
+        latest: false,
+        tag: { en: 'Team Tribute & Balance', zh: '队友互助与战斗平衡', es: 'Tributo y Balance' },
+        title: {
+          en: 'Direct Allied Resource Tribute (0% Tax) & Global 50% Damage Balance',
+          zh: '同队队友免税直发资源 & 全兵种/箭塔/克制伤害减半',
+          es: 'Tributo Directo entre Aliados (0% Tasa) y Daño Global Reducido a la Mitad',
+        },
+        items: {
+          en: [
+            '<strong>Direct Allied Resource Tribute</strong>: In Team Mode (Singleplayer &amp; 10-Player Multiplayer), use the new left-hand <strong>Tribute</strong> button to send <strong>Wood, Iron, Gold, or Food</strong> directly to any living teammate (10 / 25 / 50 / 100 / Half) with 0% tax, live ally resource preview, floating base text, and recipient toast alerts.',
+            '<strong>Global 50% Damage Rebalance</strong>: All unit attacks, Archer Tower attacks (4.5 Dmg), and counter bonus damages (+2.5 / +6) are halved across the board for longer, more tactical battles and micro-management.',
+          ],
+          zh: [
+            '<strong>队友之间直接送资源</strong>：组队模式下（单人与 10 人联机均支持），左侧新增<strong>「送资源」</strong>按钮，可查看队友实时资源并免税直接赠送<strong>木材、铁矿、金子或食物</strong>（支持 10 / 25 / 50 / 100 / 一半 快捷档位），双方基地飘字提示且收款队友收到顶部弹窗通知。',
+            '<strong>全游戏伤害减半</strong>：所有兵种基础攻击、箭塔伤害（4.5 攻击）及兵种克制额外伤害（+2.5 / +6）统一减半，让团战拉扯与战术操作更有空间。',
+          ],
+          es: [
+            '<strong>Tributo Directo entre Aliados</strong>: En Modo Equipos (individual y multijugador), usa el botón <strong>Tributo</strong> para enviar <strong>Madera, Hierro, Oro o Comida</strong> sin impuestos a cualquier aliado vivo.',
+            '<strong>Daño Global a la Mitad</strong>: Todo el daño de unidades, Torres de Arqueros (4.5) y bonos de contrarresto (+2.5 / +6) se reduce al 50% para combates más tácticos.',
           ],
         },
       },
@@ -2634,6 +3082,11 @@ window.AOE_I18N = (function () {
     format,
     applyDom,
     bindLanguageButtons,
+    gameModeLabel,
+    gameModeDesc,
+    gameModeTag,
+    gameModeSummary,
+    gameModeSpecs,
     worldSizeLabel,
     worldSizeDesc,
     difficultyLabel,
