@@ -103,44 +103,110 @@ function getBiomeColorRGB(world, tx, ty) {
   ];
 }
 
-function paintGeometry(geom, r, g, b) {
+function paintGoldPart(geom, r, g, b, goldMask = 0.0, aoFloor = 0.72) {
   const nonIdx = geom.index ? geom.toNonIndexed() : geom;
   if (nonIdx.attributes.uv) nonIdx.deleteAttribute('uv');
-  const count = nonIdx.attributes.position.count;
-  const colors = new Float32Array(count * 3);
+  const pos = nonIdx.attributes.position;
+  const count = pos.count;
+  let minY = Infinity;
+  let maxY = -Infinity;
   for (let i = 0; i < count; i++) {
-    colors[i * 3] = r;
-    colors[i * 3 + 1] = g;
-    colors[i * 3 + 2] = b;
+    const y = pos.getY(i);
+    if (y < minY) minY = y;
+    if (y > maxY) maxY = y;
+  }
+  const span = Math.max(0.25, maxY - minY);
+  const colors = new Float32Array(count * 3);
+  const masks = new Float32Array(count);
+  for (let i = 0; i < count; i++) {
+    const y = pos.getY(i);
+    const localF = Math.max(0, Math.min(1, (y - minY) / span));
+    const groundF = Math.max(0, Math.min(1, y / 0.42));
+    const ao = goldMask > 0.7 ? 0.88 + 0.12 * localF : aoFloor + (1.0 - aoFloor) * (localF * 0.55 + groundF * 0.45);
+    colors[i * 3] = Math.min(1, r * ao);
+    colors[i * 3 + 1] = Math.min(1, g * ao);
+    colors[i * 3 + 2] = Math.min(1, b * ao);
+    masks[i] = goldMask;
   }
   nonIdx.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+  nonIdx.setAttribute('aGoldMask', new THREE.BufferAttribute(masks, 1));
   if (nonIdx !== geom) geom.dispose();
   return nonIdx;
 }
 
+/**
+ * Realistic 4-tile Gold Mountain / Gold Ore Outcrop:
+ * - Interlocking craggy granite & dark slate boulders with baked contact AO
+ * - Pale quartz host-rock bands
+ * - Rich embedded faceted metallic gold ore seams & scattered loose gold nuggets
+ */
 function buildGoldMountainGeometry() {
   const parts = [];
-  const baseRock = new THREE.DodecahedronGeometry(1.06, 1);
-  baseRock.scale(1.18, 0.58, 1.18);
-  baseRock.translate(0, 0.30, 0);
-  parts.push(paintGeometry(baseRock, 0.44, 0.40, 0.34));
 
-  const crystalSpecs = [
-    [0.0, 0.98, 0.0, 0.52, 1.20, 0.52, 0.05, 0.2, 0.0],
-    [-0.48, 0.74, 0.25, 0.38, 0.88, 0.38, 0.22, 0.5, 0.28],
-    [0.46, 0.70, -0.22, 0.36, 0.82, 0.36, -0.18, 0.8, -0.25],
-    [0.22, 0.64, 0.48, 0.30, 0.68, 0.30, 0.25, 0.1, -0.15],
-    [-0.30, 0.60, -0.44, 0.32, 0.64, 0.32, -0.24, 1.1, 0.18],
+  // 1. Craggy interlocking granite & dark slate boulders (rough matte rock, aGoldMask = 0.0)
+  const rockSpecs = [
+    // [x, y, z, sx, sy, sz, rx, ry, rz, r, g, b]
+    [-0.08, 0.44, -0.06, 0.86, 0.68, 0.82, 0.18, 0.42, -0.14, 0.44, 0.43, 0.42], // Main central granite ridge
+    [0.54, 0.34, 0.24, 0.62, 0.50, 0.58, -0.22, 1.15, 0.28, 0.39, 0.38, 0.37],   // East shoulder boulder
+    [-0.58, 0.32, 0.28, 0.58, 0.46, 0.54, 0.30, 2.05, -0.20, 0.46, 0.44, 0.41],  // West shoulder boulder
+    [0.14, 0.36, -0.58, 0.64, 0.54, 0.52, -0.16, 0.80, 0.18, 0.36, 0.36, 0.38],  // North dark slate crag
+    [-0.44, 0.24, -0.46, 0.46, 0.34, 0.44, 0.25, 1.70, 0.12, 0.42, 0.40, 0.38],  // NW low crag
+    [0.18, 0.22, 0.64, 0.52, 0.30, 0.44, -0.12, 0.35, -0.22, 0.48, 0.45, 0.40],  // South apron boulder
+    [-0.86, 0.13, -0.08, 0.30, 0.20, 0.28, 0.40, 0.90, 0.20, 0.45, 0.43, 0.40],  // Loose perimeter rock W
+    [0.84, 0.12, -0.28, 0.28, 0.18, 0.26, -0.30, 1.40, -0.15, 0.40, 0.39, 0.38], // Loose perimeter rock E
   ];
-  for (const [x, y, z, sx, sy, sz, rx, ry, rz] of crystalSpecs) {
-    const c = new THREE.ConeGeometry(1.0, 1.4, 5);
-    c.scale(sx, sy, sz);
-    c.rotateX(rx);
-    c.rotateY(ry);
-    c.rotateZ(rz);
-    c.translate(x, y, z);
-    parts.push(paintGeometry(c, 0.99, 0.80, 0.16));
+  for (const [x, y, z, sx, sy, sz, rx, ry, rz, r, g, b] of rockSpecs) {
+    const rock = new THREE.DodecahedronGeometry(1.0, 0);
+    rock.scale(sx, sy, sz);
+    rock.rotateX(rx);
+    rock.rotateY(ry);
+    rock.rotateZ(rz);
+    rock.translate(x, y, z);
+    parts.push(paintGoldPart(rock, r, g, b, 0.0, 0.68));
   }
+
+  // 2. White-cream quartz host-rock veins cutting across the granite (aGoldMask = 0.35)
+  const quartzSpecs = [
+    [-0.06, 0.64, 0.18, 0.54, 0.24, 0.28, 0.32, 0.55, 0.24],
+    [0.34, 0.50, -0.22, 0.44, 0.20, 0.24, -0.28, 1.25, -0.35],
+    [-0.40, 0.46, 0.10, 0.36, 0.20, 0.24, 0.20, -0.60, 0.30],
+  ];
+  for (const [x, y, z, sx, sy, sz, rx, ry, rz] of quartzSpecs) {
+    const q = new THREE.DodecahedronGeometry(0.65, 0);
+    q.scale(sx, sy, sz);
+    q.rotateX(rx);
+    q.rotateY(ry);
+    q.rotateZ(rz);
+    q.translate(x, y, z);
+    parts.push(paintGoldPart(q, 0.86, 0.82, 0.72, 0.35, 0.80));
+  }
+
+  // 3. Rich faceted metallic gold ore veins & exposed chunky nuggets (aGoldMask = 1.0)
+  const veinSpecs = [
+    // Prominent crown gold seam & crevices
+    [-0.04, 0.94, -0.02, 0.46, 0.36, 0.40, 0.22, 0.45, -0.18],
+    [0.24, 0.74, 0.22, 0.34, 0.28, 0.30, -0.30, 1.05, 0.34],
+    [-0.32, 0.68, 0.18, 0.32, 0.26, 0.28, 0.38, 0.20, -0.28],
+    [0.38, 0.56, -0.24, 0.30, 0.26, 0.26, -0.25, 1.85, -0.20],
+    [-0.22, 0.62, -0.38, 0.28, 0.24, 0.26, 0.18, 2.40, 0.30],
+    [0.58, 0.46, 0.30, 0.24, 0.22, 0.24, 0.42, 0.75, -0.32],
+    [-0.56, 0.44, 0.32, 0.22, 0.20, 0.22, -0.34, 1.50, 0.22],
+    // Exposed rich nuggets glistening along the lower rim
+    [0.14, 0.34, 0.66, 0.22, 0.16, 0.20, 0.26, 0.60, 0.15],
+    [-0.28, 0.24, 0.76, 0.16, 0.12, 0.16, -0.20, 1.10, -0.25],
+    [0.72, 0.20, -0.06, 0.17, 0.13, 0.15, 0.30, 0.40, 0.20],
+    [-0.74, 0.22, -0.22, 0.15, 0.12, 0.15, -0.18, 2.00, 0.12],
+  ];
+  for (const [x, y, z, sx, sy, sz, rx, ry, rz] of veinSpecs) {
+    const v = new THREE.OctahedronGeometry(1.0, 0);
+    v.scale(sx, sy, sz);
+    v.rotateX(rx);
+    v.rotateY(ry);
+    v.rotateZ(rz);
+    v.translate(x, y, z);
+    parts.push(paintGoldPart(v, 1.0, 0.80, 0.18, 1.0, 0.90));
+  }
+
   const merged = mergeGeometries(parts, false);
   parts.forEach((p) => p.dispose());
   merged.computeVertexNormals();
@@ -389,11 +455,57 @@ export class Terrain3D {
     const geom = buildGoldMountainGeometry();
     const mat = new THREE.MeshStandardMaterial({
       vertexColors: true,
-      roughness: 0.24,
-      metalness: 0.72,
-      emissive: new THREE.Color(0x4a3000),
-      emissiveIntensity: 0.38,
+      roughness: 0.86,
+      metalness: 0.05,
+      flatShading: true,
     });
+    const su = this.sharedUniforms;
+    mat.onBeforeCompile = (shader) => {
+      shader.uniforms.uTime = su.uTime;
+      shader.vertexShader = shader.vertexShader
+        .replace(
+          '#include <common>',
+          `#include <common>
+           attribute float aGoldMask;
+           varying float vGoldMask;
+           varying vec3 vGoldWPos;`
+        )
+        .replace(
+          '#include <worldpos_vertex>',
+          `#include <worldpos_vertex>
+           vGoldMask = aGoldMask;
+           #ifdef USE_INSTANCING
+             vGoldWPos = (modelMatrix * instanceMatrix * vec4(transformed, 1.0)).xyz;
+           #else
+             vGoldWPos = (modelMatrix * vec4(transformed, 1.0)).xyz;
+           #endif`
+        );
+      shader.fragmentShader = shader.fragmentShader
+        .replace(
+          '#include <common>',
+          `#include <common>
+           uniform float uTime;
+           varying float vGoldMask;
+           varying vec3 vGoldWPos;`
+        )
+        .replace(
+          '#include <roughnessmap_fragment>',
+          `#include <roughnessmap_fragment>
+           roughnessFactor = mix(0.88, 0.18, vGoldMask);`
+        )
+        .replace(
+          '#include <metalnessmap_fragment>',
+          `#include <metalnessmap_fragment>
+           metalnessFactor = mix(0.04, 0.92, vGoldMask);`
+        )
+        .replace(
+          '#include <emissivemap_fragment>',
+          `#include <emissivemap_fragment>
+           float goldMask = smoothstep(0.55, 0.95, vGoldMask);
+           float glint = 0.5 + 0.5 * sin(uTime * 2.4 + vGoldWPos.x * 2.7 + vGoldWPos.z * 2.1);
+           totalEmissiveRadiance += vec3(0.46, 0.30, 0.03) * goldMask * (0.45 + 0.55 * glint);`
+        );
+    };
     this.goldMesh = new THREE.InstancedMesh(geom, mat, cap);
     this.goldMesh.castShadow = true;
     this.goldMesh.receiveShadow = true;

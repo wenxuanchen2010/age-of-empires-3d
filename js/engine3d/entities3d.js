@@ -446,9 +446,9 @@ export class Entities3D {
         dustIdx < this.dustMesh.instanceMatrix.count - 1
       ) {
         const ph = (timeSec * 0.55 + i * 0.41) % 1.0;
-        const ox = b.type === 'hut' ? 0.46 : -0.34;
-        const oz = b.type === 'hut' ? -0.26 : -0.28;
-        const baseY = b.type === 'hut' ? 1.95 : 2.15;
+        const ox = b.type === 'hut' ? 0.46 : 0.56;
+        const oz = b.type === 'hut' ? -0.26 : -0.02;
+        const baseY = b.type === 'hut' ? 1.95 : 1.96;
         dummy.position.set(b.x + ox + Math.sin(ph * 4.2 + i) * 0.18, cy + baseY + ph * 1.25, b.y + oz);
         dummy.rotation.set(ph * 2.0, ph * 1.5, 0);
         dummy.scale.setScalar((0.55 + ph * 0.65) * (1.0 - ph * 0.65));

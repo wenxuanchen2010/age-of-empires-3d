@@ -2392,9 +2392,34 @@ window.AOE_I18N = (function () {
   function getReleaseNotesHtml(escapeHtml) {
     const RELEASES = [
       {
-        version: 'v3.2.0',
+        version: 'v3.2.1',
         date: '2026-12-13',
         latest: true,
+        tag: { en: 'Realistic 3D Gold Mines', zh: '写实 3D 金矿升级', es: 'Minas de Oro 3D Realistas' },
+        title: {
+          en: 'Redesigned Realistic 3D Gold Mine Building & Granite-and-Quartz Gold Mountain Outcrops',
+          zh: '全面重塑写实 3D 金矿场建筑与花岗岩脉小金山地貌',
+          es: 'Rediseño Realista de la Mina de Oro 3D y Montañas de Oro de Granito y Cuarzo',
+        },
+        items: {
+          en: [
+            '<strong>Realistic 3D Gold Mine Building</strong>: Rebuilt as a deep-shaft mining camp featuring an excavated gold-veined granite cut, heavy timber-braced mine tunnel with a warm glowing hanging lantern, steel rail track with an ore-laden minecart full of gold nuggets, a glowing stone assay smelter with rising chimney smoke, refined bullion pallet, and waving team pennant.',
+            '<strong>Realistic 4-Tile 3D Gold Mountains</strong>: Replaced smooth round lumps with craggy interlocking granite &amp; dark slate boulders, pale quartz host-rock bands, and faceted metallic gold ore seams using per-vertex PBR masking (<code>aGoldMask</code>) so granite stays matte while exposed gold veins shimmer naturally in sunlight.',
+          ],
+          zh: [
+            '<strong>写实 3D 金矿场建筑</strong>：重构为深井淘金营地——带嵌金花岗岩矿壁、粗木支护矿洞与暖光矿灯、铁轨与满载金块的矿车、火光跃动的石砌冶金熔炉与袅袅炊烟、精炼金锭木托盘及迎风旗帜。',
+            '<strong>写实 4 格 3D 小金山矿脉</strong>：以嶙峋交错的花岗岩与板岩巨石、乳白石英母岩带和棱面金属金矿脉取代原有圆球锥体，并采用逐顶点 <code>aGoldMask</code> PBR 着色让岩石保持粗粝哑光、裸露金脉在日光下自然闪烁。',
+          ],
+          es: [
+            '<strong>Mina de Oro 3D Realista</strong>: Reconstruida con boca de túnel entibada con farol encendido, raíles con vagoneta cargada de pepitas de oro, horno de fundición con humo y lingotes refinados.',
+            '<strong>Montañas de Oro 3D Realistas</strong>: Afloramientos de granito y cuarzo con vetas metálicas de oro que brillan al sol mediante sombreado PBR por vértice (<code>aGoldMask</code>).',
+          ],
+        },
+      },
+      {
+        version: 'v3.2.0',
+        date: '2026-12-13',
+        latest: false,
         tag: { en: 'Living 3D Diorama · GPU Rigging', zh: '灵动 3D 战场 · GPU 骨骼动画', es: '3D Vivo · Animación GPU' },
         title: {
           en: 'GPU Vertex-Rigged Troops & Buildings, Per-Vertex PBR/AO Materials, Dual-LOD Units, Biome Micro-Life & Pooled 3D Combat VFX',

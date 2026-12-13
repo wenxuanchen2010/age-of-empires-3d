@@ -535,55 +535,128 @@ function geomMine() {
   return mergeParts(p);
 }
 
-// 5. Gold Mine — Timber Smelter, Glowing Molten Furnace, Swivel Crane & Gleaming Gold Ingot Pyramid
+// 5. Gold Mine — Realistic Deep-Shaft Gold Mining Camp:
+//    Craggy Gold-Veined Rock Face + Timber-Braced Tunnel Adit + Hanging Lantern +
+//    Steel Rail Track & Ore-Laden Minecart + Stone Assay Smelter + Bullion Crate + Team Canopy!
 function geomGoldMine() {
   const p = [];
-  const deck = new THREE.BoxGeometry(1.90, 0.22, 1.90);
-  deck.translate(0, 0.11, 0);
-  p.push(tag(deck, 0.54, 0.44, 0.30, 0, MAT_WOOD));
 
-  const smelter = new THREE.BoxGeometry(0.98, 1.08, 0.98);
-  smelter.translate(-0.34, 0.74, -0.28);
-  p.push(tag(smelter, 0.62, 0.56, 0.50, 0, MAT_STONE));
+  // Compacted earth & stone courtyard pad
+  const pad = new THREE.BoxGeometry(1.96, 0.16, 1.96);
+  pad.translate(0, 0.08, 0);
+  p.push(tag(pad, 0.52, 0.44, 0.32, 0, MAT_STONE));
 
-  // Glowing molten furnace hearth!
-  const furnace = new THREE.BoxGeometry(0.46, 0.36, 0.12);
-  furnace.translate(-0.34, 0.44, 0.22);
-  p.push(tag(furnace, 1.0, 0.56, 0.12, 0, MAT_FIRE));
+  // Craggy granite hillside cut behind the mine adit (embedded with gleaming gold veins!)
+  const cliffMain = new THREE.DodecahedronGeometry(0.84, 0);
+  cliffMain.scale(1.12, 0.96, 0.78);
+  cliffMain.translate(-0.22, 0.70, -0.38);
+  p.push(tag(cliffMain, 0.45, 0.43, 0.42, 0, MAT_STONE));
 
-  const chimney = new THREE.CylinderGeometry(0.22, 0.32, 0.92, 7);
-  chimney.translate(-0.34, 1.68, -0.28);
-  p.push(tag(chimney, 0.42, 0.38, 0.36, 0, MAT_STONE));
+  const cliffEast = new THREE.DodecahedronGeometry(0.56, 0);
+  cliffEast.scale(0.95, 0.85, 0.75);
+  cliffEast.translate(0.54, 0.48, -0.44);
+  p.push(tag(cliffEast, 0.40, 0.39, 0.39, 0, MAT_STONE));
 
-  const awning = new THREE.ConeGeometry(0.92, 0.48, 4);
-  awning.rotateY(Math.PI / 4);
-  awning.translate(-0.34, 1.46, -0.28);
-  p.push(tag(awning, 1, 1, 1, 0.92, MAT_CLOTH));
+  // Exposed gold ore seams sparkling in the excavated cliff face
+  const seamSpecs = [
+    [-0.58, 0.96, -0.22, 0.20],
+    [-0.14, 1.24, -0.34, 0.22],
+    [0.48, 0.78, -0.26, 0.18],
+  ];
+  for (const [gx, gy, gz, gs] of seamSpecs) {
+    const ore = new THREE.OctahedronGeometry(gs, 0);
+    ore.scale(1.2, 0.85, 0.9);
+    ore.translate(gx, gy, gz);
+    p.push(tag(ore, 1.0, 0.82, 0.18, 0, MAT_GOLD));
+  }
 
-  // Specular gleaming gold ingot pyramid
-  const ingots = new THREE.BoxGeometry(0.72, 0.32, 0.58);
-  ingots.translate(0.45, 0.38, 0.36);
-  p.push(tag(ingots, 1.0, 0.80, 0.18, 0, MAT_GOLD));
+  // Dark excavated tunnel entrance + heavy timber shoring frame
+  const tunnel = new THREE.BoxGeometry(0.68, 0.74, 0.34);
+  tunnel.translate(-0.22, 0.50, 0.12);
+  p.push(tag(tunnel, 0.08, 0.07, 0.09, 0, MAT_STONE));
 
-  const midIngot = new THREE.BoxGeometry(0.50, 0.24, 0.40);
-  midIngot.translate(0.45, 0.64, 0.36);
-  p.push(tag(midIngot, 1.0, 0.86, 0.26, 0, MAT_GOLD));
+  for (const px of [-0.58, 0.14]) {
+    const post = new THREE.BoxGeometry(0.13, 0.92, 0.14);
+    post.translate(px, 0.58, 0.26);
+    p.push(tag(post, 0.44, 0.28, 0.14, 0, MAT_WOOD));
+  }
+  const lintel = new THREE.BoxGeometry(0.94, 0.15, 0.20);
+  lintel.translate(-0.22, 1.04, 0.26);
+  p.push(tag(lintel, 0.48, 0.31, 0.15, 0, MAT_WOOD));
 
-  const topBar = new THREE.BoxGeometry(0.28, 0.18, 0.22);
-  topBar.translate(0.45, 0.84, 0.36);
-  p.push(tag(topBar, 1.0, 0.92, 0.36, 0, MAT_GOLD));
+  // Warm glowing miner's lantern hanging from tunnel lintel
+  const lantern = new THREE.BoxGeometry(0.14, 0.18, 0.14);
+  lantern.translate(-0.22, 0.86, 0.34);
+  p.push(tag(lantern, 1.0, 0.84, 0.30, 0, MAT_GLOW));
 
-  // Timber ore crane + steel chain & hook
-  const crane = new THREE.BoxGeometry(0.13, 1.44, 0.13);
-  crane.translate(0.56, 0.88, -0.46);
-  p.push(tag(crane, 0.50, 0.34, 0.18, 0, MAT_WOOD));
-  const arm = new THREE.BoxGeometry(0.96, 0.11, 0.11);
-  arm.rotateZ(0.22);
-  arm.translate(0.28, 1.56, -0.46);
-  p.push(tag(arm, 0.50, 0.34, 0.18, 0, MAT_WOOD));
-  const chain = new THREE.CylinderGeometry(0.025, 0.025, 0.54, 4);
-  chain.translate(-0.08, 1.24, -0.46);
-  p.push(tag(chain, 0.76, 0.80, 0.86, 0, MAT_STEEL));
+  // Timber roofed shed / team-colored canopy over the shaft mouth
+  const canopy = new THREE.BoxGeometry(1.06, 0.14, 0.74);
+  canopy.rotateX(0.24);
+  canopy.translate(-0.22, 1.24, 0.18);
+  p.push(tag(canopy, 1, 1, 1, 0.94, MAT_CLOTH));
+
+  // Steel minecart rails with wooden sleepers leading out of the shaft
+  for (let s = 0; s < 4; s++) {
+    const sleeper = new THREE.BoxGeometry(0.56, 0.04, 0.08);
+    sleeper.translate(-0.22, 0.18, 0.28 + s * 0.20);
+    p.push(tag(sleeper, 0.42, 0.27, 0.14, 0, MAT_WOOD));
+  }
+  for (const rx of [-0.40, -0.04]) {
+    const rail = new THREE.BoxGeometry(0.05, 0.05, 0.82);
+    rail.translate(rx, 0.21, 0.56);
+    p.push(tag(rail, 0.76, 0.80, 0.88, 0, MAT_STEEL));
+  }
+
+  // Timber ore minecart overflowing with gleaming gold nuggets!
+  const cart = new THREE.BoxGeometry(0.46, 0.26, 0.40);
+  cart.translate(-0.22, 0.36, 0.68);
+  p.push(tag(cart, 0.44, 0.28, 0.14, 0, MAT_WOOD));
+  for (const [wx, wz] of [[-0.44, 0.56], [-0.44, 0.80], [0.0, 0.56], [0.0, 0.80]]) {
+    const wheel = new THREE.CylinderGeometry(0.08, 0.08, 0.05, 6);
+    wheel.rotateZ(Math.PI / 2);
+    wheel.translate(wx, 0.24, wz);
+    p.push(tag(wheel, 0.68, 0.72, 0.80, 0, MAT_STEEL));
+  }
+  const cartGold = new THREE.OctahedronGeometry(0.22, 0);
+  cartGold.scale(1.15, 0.68, 1.0);
+  cartGold.translate(-0.22, 0.54, 0.68);
+  p.push(tag(cartGold, 1.0, 0.84, 0.20, 0, MAT_GOLD));
+
+  // Masonry stone assay smelter with glowing molten firebox + tall tapered chimney (East side)
+  const furnaceBody = new THREE.BoxGeometry(0.64, 0.76, 0.64);
+  furnaceBody.translate(0.56, 0.54, -0.02);
+  p.push(tag(furnaceBody, 0.60, 0.56, 0.51, 0, MAT_STONE));
+
+  const firebox = new THREE.BoxGeometry(0.32, 0.26, 0.10);
+  firebox.translate(0.56, 0.36, 0.30);
+  p.push(tag(firebox, 1.0, 0.54, 0.10, 0, MAT_FIRE));
+
+  const chimney = new THREE.CylinderGeometry(0.18, 0.26, 0.96, 7);
+  chimney.translate(0.56, 1.38, -0.02);
+  p.push(tag(chimney, 0.46, 0.42, 0.40, 0, MAT_STONE));
+  const chimRim = new THREE.CylinderGeometry(0.22, 0.20, 0.10, 7);
+  chimRim.translate(0.56, 1.88, -0.02);
+  p.push(tag(chimRim, 0.34, 0.32, 0.32, 0, MAT_STONE));
+
+  // Wooden bullion pallet stacked with gleaming refined gold bars (SE corner)
+  const pallet = new THREE.BoxGeometry(0.62, 0.10, 0.48);
+  pallet.translate(0.54, 0.20, 0.64);
+  p.push(tag(pallet, 0.50, 0.34, 0.18, 0, MAT_WOOD));
+  const barRow1 = new THREE.BoxGeometry(0.50, 0.16, 0.36);
+  barRow1.translate(0.54, 0.33, 0.64);
+  p.push(tag(barRow1, 1.0, 0.80, 0.16, 0, MAT_GOLD));
+  const barRow2 = new THREE.BoxGeometry(0.36, 0.14, 0.24);
+  barRow2.translate(0.54, 0.48, 0.64);
+  p.push(tag(barRow2, 1.0, 0.88, 0.28, 0, MAT_GOLD));
+
+  // Fluttering team pennant atop the mine ridge
+  const pole = new THREE.CylinderGeometry(0.035, 0.04, 0.72, 5);
+  pole.translate(-0.22, 1.62, -0.34);
+  p.push(tag(pole, 0.42, 0.28, 0.15, 0, MAT_WOOD));
+  const flag = new THREE.BoxGeometry(0.50, 0.26, 0.05, 3, 1, 1);
+  flag.translate(0.03, 1.84, -0.34);
+  p.push(tag(flag, 1, 1, 1, 1.0, MAT_CLOTH, ANIM_BANNER, [-0.22, 1.84, -0.34]));
+
   return mergeParts(p);
 }
 

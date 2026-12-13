@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented in this file.
 
+## [v3.2.1] - 2026-12-13
+### Improved — Realistic 3D Gold Mines & Gold Mountain Outcrops
+- **3D Gold Mine Building (`js/engine3d/models3d.js`, `js/engine3d/entities3d.js`)**: Rebuilt `geomGoldMine()` into a detailed deep-shaft gold mining camp with a gold-veined granite cut, timber-braced mine tunnel adit, hanging glowing miner's lantern, wooden-sleeper steel rail track, wheeled ore minecart brimming with gold nuggets, glowing masonry assay smelter (with aligned chimney smoke), refined gold bullion pallet, and fluttering team pennant.
+- **4-Tile 3D Gold Mountain Outcrops (`js/engine3d/terrain3d.js`)**: Replaced the smooth sphere-and-cones deposit with craggy interlocking granite & dark slate boulder clusters, pale quartz veins, and faceted embedded metallic gold ore seams powered by per-vertex `aGoldMask` PBR material blending (matte rough granite vs. sunlit shimmering metallic gold, 0 extra draw calls).
+
 ## [v3.2.0] - 2026-12-13
 ### Added — Living 3D Diorama, GPU Vertex Rigging & Pooled Combat VFX (Lift Tier)
 - **GPU Vertex-Shader Rigging (`js/engine3d/models3d.js`, `js/engine3d/entities3d.js`)**: Packed `aAnimData` (part group + pivot) into geometries and streamed per-instance `aAnimState` (`InstancedBufferAttribute`) so infantry legs stride, horse/elephant legs gallop, villagers/miners swing axes/pickaxes, warriors swing swords/spears/bows, Roman Chariot spoked wheels roll, banners/plumes/capes flutter in the wind, and Farm windmill sails spin continuously — all in **0 extra draw calls**.
