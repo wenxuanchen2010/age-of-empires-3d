@@ -71,7 +71,7 @@ export class Entities3D {
 
     const bGeoms = buildAllBuildingGeometries();
     for (const type of BUILDING_TYPES_3D) {
-      const cap = type === 'base' ? 32 : type === 'hut' ? 300 : 120;
+      const cap = type === 'wall' ? 600 : type === 'base' ? 32 : type === 'hut' ? 300 : 120;
       const g = bGeoms[type];
       const animAttr = attachAnimStateAttr(g, cap);
       const m = new THREE.InstancedMesh(g, this.mat, cap);
@@ -306,6 +306,20 @@ export class Entities3D {
     this.ghostBorderLines.position.y = 0.09;
     this.ghostGroup.add(this.ghostBorderLines);
 
+    // Clean 1x1 outer tile outline (no inner crosshair) for 1-tile buildings like Walls
+    const singleBorderPts = new Float32Array([
+      -0.5, 0, -0.5,  0.5, 0, -0.5,
+       0.5, 0, -0.5,  0.5, 0,  0.5,
+       0.5, 0,  0.5, -0.5, 0,  0.5,
+      -0.5, 0,  0.5, -0.5, 0, -0.5,
+    ]);
+    const singleBorderGeom = new THREE.BufferGeometry();
+    singleBorderGeom.setAttribute('position', new THREE.BufferAttribute(singleBorderPts, 3));
+    this.ghostBorderSingleLines = new THREE.LineSegments(singleBorderGeom, this.ghostBorderMat);
+    this.ghostBorderSingleLines.position.y = 0.09;
+    this.ghostBorderSingleLines.visible = false;
+    this.ghostGroup.add(this.ghostBorderSingleLines);
+
     this._ghostCurrentType = null;
     this.group.add(this.ghostGroup);
 
@@ -451,7 +465,7 @@ export class Entities3D {
 
       const cy = sampleWorldHeight(world, b.x, b.y);
       const buildPct = b.underConstruction
-        ? Math.max(0, Math.min(1, (b.buildProgress || 0) / Math.max(1, b.buildDuration || 10)))
+        ? Math.max(0, Math.min(1, (b.buildProgress || 0) / Math.max(0.1, b.buildDuration || 10)))
         : 1.0;
       const buildScaleY = b.underConstruction ? Math.max(0.24, 0.24 + buildPct * 0.76) : 1.0;
 
@@ -522,8 +536,8 @@ export class Entities3D {
         dustIdx++;
       }
 
-      const barH = b.type === 'base' ? 4.8 : b.type === 'archer_tower' ? 4.1 : 2.6;
-      const barW = b.type === 'base' ? 2.6 : 1.65;
+      const barH = b.type === 'base' ? 4.8 : b.type === 'archer_tower' ? 4.1 : b.type === 'wall' ? 1.85 : 2.6;
+      const barW = b.type === 'base' ? 2.6 : b.type === 'wall' ? 1.05 : 1.65;
       let nextBarY = cy + barH;
 
       // Building HP bar (when damaged or selected)
@@ -888,13 +902,17 @@ export class Entities3D {
         this._ghostCurrentType = ghost.type;
         this.ghostMesh.geometry = bKey ? this.bldgMeshes[bKey].geometry : this.ghostFallbackGeom;
       }
-      const fpSize = ghost.type === 'base' ? 4.0 : 2.0;
+      const fpSize = ghost.type === 'base' ? 4.0 : ghost.type === 'wall' ? 1.0 : 2.0;
+      const isSingleTile = ghost.type === 'wall';
       const pulse = 0.48 + Math.sin(timeSec * 6.0) * 0.10;
       this.ghostGroup.visible = true;
       this.ghostGroup.position.set(ghost.x, gy - 0.02, ghost.y);
       this.ghostMesh.scale.set(1, 1, 1);
       this.ghostPadMesh.scale.set(fpSize, 1, fpSize);
+      this.ghostBorderLines.visible = !isSingleTile;
+      this.ghostBorderSingleLines.visible = isSingleTile;
       this.ghostBorderLines.scale.set(fpSize, 1, fpSize);
+      this.ghostBorderSingleLines.scale.set(fpSize, 1, fpSize);
 
       const mainHex = ghost.valid ? 0x4ade80 : 0xf87171;
       const emHex = ghost.valid ? 0x16a34a : 0xdc2626;
@@ -937,6 +955,7 @@ export class Entities3D {
     this.ghostPadMesh.geometry.dispose();
     this.ghostPadMat.dispose();
     this.ghostBorderLines.geometry.dispose();
+    if (this.ghostBorderSingleLines) this.ghostBorderSingleLines.geometry.dispose();
     this.ghostBorderMat.dispose();
     this.scene.remove(this.group);
   }

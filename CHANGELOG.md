@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file.
 
+## [v3.5.0] - 2026-12-13
+### Added — 1-Tile Stone Walls & Persistent Continuous Wall-Building Mode
+- **1-Tile Stone Walls (`js/data.js`, `js/gameSim.js`, `js/engine3d/models3d.js`, `js/engine3d/entities3d.js`, `js/renderSprites.js`)**: Added the `wall` defensive structure available to all 10 civilizations (`1×1` tile footprint, `5 Wood · 5 Iron`, `100 HP`), with a sculpted 3D crenellated ashlar-stone wall model (up to 600 instanced walls, PBR masonry + Sobel normal relief), clean `1×1` placement outline/tooltip, and crisp 2.5D fallback sprite.
+- **1-Second Self-Construction & Tactical Collision (`js/gameSim.js`)**: Walls automatically construct over `1.0s` without requiring or interrupting any villager (`selfConstructing: true`, synced in multiplayer via `sc`), block unit movement across walled tiles (with escape-outward safety if built on top of a unit), and cause blocked enemy troops to attack enemy walls automatically.
+- **Persistent Wall-Building Mode (`js/mapView.js`, `js/i18n.js`)**: Selecting **Wall** keeps wall-building mode continuously active across placements without re-clicking the Build menu until the player explicitly clicks **Cancel** (or presses `Esc`). Updated EN / 中文 / ES localization, Rules & Perks Codex, and Release Notes.
+
 ## [v3.4.0] - 2026-12-13
 ### Added & Improved
 - **Live Villager & Troop Training Progress Bars (`js/mapView.js`, `js/renderWorld.js`, `js/engine3d/entities3d.js`)**: Active Bases spawning villagers now render a crisp gold progress bar (`Villager XX%` + queue count) and military buildings / Gold Mines training troops or Miners render a bright cyan progress bar (`<Unit> XX%`) right above the building in both 3D WebGL2 and 2D modes. Also fixed 3D construction-rise scaling (`buildProgress / buildDuration`).

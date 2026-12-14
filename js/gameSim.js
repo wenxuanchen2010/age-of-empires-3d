@@ -21,6 +21,7 @@ window.AOE_GAME_SIM = (function () {
   const GOLD_PER_TRIP = 5;
   const BASE_VILLAGER_SPAWN_TIME = 5.0;
   const BUILDING_CONSTRUCTION_TIME = 10.0;
+  const WALL_CONSTRUCTION_TIME = 1.0;
   const BUILDING_RELOCATE_TIME = 5.0;
   const BUILDING_REPAIR_HP_PER_SEC = 10.0;
   const FARM_CYCLE_SECONDS = 20.0;
@@ -1010,7 +1011,7 @@ window.AOE_GAME_SIM = (function () {
   }
 
   function snapBuildingPos(typeId, wx, wy) {
-    if (typeId === 'base') {
+    if (typeId === 'base' || typeId === 'wall') {
       return { x: Math.floor(wx) + 0.5, y: Math.floor(wy) + 0.5 };
     }
     // Snap 2x2 (4-tile) buildings to integer tile intersections so they occupy 4 exact map tiles
@@ -1093,7 +1094,7 @@ window.AOE_GAME_SIM = (function () {
       }
     }
 
-    if (!opts.skipVillagerCheck && !findAvailableBuilderVillager(sim, slot, wx, wy)) {
+    if (!opts.skipVillagerCheck && !def.noVillagerNeeded && !findAvailableBuilderVillager(sim, slot, wx, wy)) {
       return { ok: false, reason: tr('err_no_villager') };
     }
 
@@ -1106,10 +1107,11 @@ window.AOE_GAME_SIM = (function () {
 
     const wx = check.x;
     const wy = check.y;
-    const builder = findAvailableBuilderVillager(sim, slot, wx, wy);
-    if (!builder) return { ok: false, reason: tr('err_no_villager') };
-
     const def = getBuildingDef(typeId);
+    const noVillager = Boolean(def && def.noVillagerNeeded);
+    const builder = noVillager ? null : findAvailableBuilderVillager(sim, slot, wx, wy);
+    if (!noVillager && !builder) return { ok: false, reason: tr('err_no_villager') };
+
     const player = getPlayerBySlot(sim, slot);
     const woodCost = def.woodCost || 0;
     const ironCost = def.ironCost || 0;
@@ -1119,7 +1121,10 @@ window.AOE_GAME_SIM = (function () {
     // Clear trees/bushes only under the exact building footprint
     clearBuildingFootprint(sim, wx, wy, def.radius);
 
-    const startHp = Math.max(20, Math.round(def.maxHp * 0.15));
+    const startHp = noVillager
+      ? Math.max(20, Math.round(def.maxHp * 0.2))
+      : Math.max(20, Math.round(def.maxHp * 0.15));
+    const buildDur = def.buildDuration || (noVillager ? WALL_CONSTRUCTION_TIME : BUILDING_CONSTRUCTION_TIME);
     const building = {
       id: `b${sim.nextBuildingId++}`,
       type: def.id,
@@ -1135,15 +1140,23 @@ window.AOE_GAME_SIM = (function () {
       attackCooldownTimer: 0,
       facing: 1,
       underConstruction: true,
+      selfConstructing: noVillager,
       buildProgress: 0,
-      buildDuration: BUILDING_CONSTRUCTION_TIME,
-      builderUnitId: builder.id,
+      buildDuration: buildDur,
+      builderUnitId: builder ? builder.id : null,
       repairerUnitId: null,
       relocating: false,
       relocateTarget: null,
       wasRelocated: false,
     };
     sim.buildings.push(building);
+
+    if (noVillager) {
+      if (window.AOE_AUDIO && slot === (sim.localSlot || 1)) {
+        window.AOE_AUDIO.play('click', { gain: 0.72 });
+      }
+      return { ok: true, building, builderId: null };
+    }
 
     // Dispatch highest-priority villager (idle -> miner -> farmer -> other) & remember previous task
     saveVillagerPrevTask(builder);
@@ -2258,6 +2271,39 @@ window.AOE_GAME_SIM = (function () {
     return world.terrain[gy * world.width + gx] === TERRAIN.MOUNTAIN;
   }
 
+  function findBlockingWallAt(sim, x, y, unitRadius = 0.24) {
+    if (!sim) return null;
+    if (sim._bldgGrid) {
+      const pad = 0.6 + unitRadius;
+      const minCx = Math.max(0, ((x - pad) / SPATIAL_CELL) | 0);
+      const maxCx = ((x + pad) / SPATIAL_CELL) | 0;
+      const minCy = Math.max(0, ((y - pad) / SPATIAL_CELL) | 0);
+      const maxCy = ((y + pad) / SPATIAL_CELL) | 0;
+      for (let cy = minCy; cy <= maxCy; cy++) {
+        for (let cx = minCx; cx <= maxCx; cx++) {
+          const cell = sim._bldgGrid.get((cy << 10) | cx);
+          if (!cell) continue;
+          for (let i = 0; i < cell.length; i++) {
+            const b = cell[i];
+            if (b.type !== 'wall' || b.hp <= 0) continue;
+            if (Math.abs(b.x - x) < b.radius + unitRadius && Math.abs(b.y - y) < b.radius + unitRadius) {
+              return b;
+            }
+          }
+        }
+      }
+      return null;
+    }
+    for (let i = 0; i < sim.buildings.length; i++) {
+      const b = sim.buildings[i];
+      if (b.type !== 'wall' || b.hp <= 0) continue;
+      if (Math.abs(b.x - x) < b.radius + unitRadius && Math.abs(b.y - y) < b.radius + unitRadius) {
+        return b;
+      }
+    }
+    return null;
+  }
+
   function moveUnitToward(sim, world, u, destX, destY, dt) {
     const dx = destX - u.x;
     const dy = destY - u.y;
@@ -2273,21 +2319,39 @@ window.AOE_GAME_SIM = (function () {
     const mult = getSpeedMultiplier(world, u.x, u.y, lookX, lookY, soc) || 0.55;
     const step = Math.min(dist, baseSpeed * mult * dt);
 
+    const curWall = findBlockingWallAt(sim, u.x, u.y);
+    let hitEnemyWall = null;
+    let movedAny = false;
     const steerOffsets = [0, 0.45, -0.45, 0.95, -0.95, 1.45, -1.45];
     for (const offset of steerOffsets) {
       const a = baseAngle + offset;
       const nx = Math.max(0.5, Math.min(world.width - 0.5, u.x + Math.cos(a) * step));
       const ny = Math.max(0.5, Math.min(world.height - 0.5, u.y + Math.sin(a) * step));
-      if (!isImpassable(world, nx, ny)) {
-        const moved = Math.hypot(nx - u.x, ny - u.y);
-        if (Math.abs(nx - u.x) > 0.002) u.facing = nx >= u.x ? 1 : -1;
-        u.x = nx;
-        u.y = ny;
-        u.walkPhase = ((u.walkPhase || 0) + moved * 3.9) % (Math.PI * 2);
-        break;
+      if (isImpassable(world, nx, ny)) continue;
+      const wallHit = findBlockingWallAt(sim, nx, ny);
+      if (wallHit) {
+        // If unit is already overlapping a freshly built wall, allow stepping outward to escape cleanly
+        const escaping =
+          curWall &&
+          wallHit.id === curWall.id &&
+          (nx - curWall.x) ** 2 + (ny - curWall.y) ** 2 > (u.x - curWall.x) ** 2 + (u.y - curWall.y) ** 2;
+        if (!escaping) {
+          if (!hitEnemyWall && arePlayersEnemies(sim, u.ownerSlot, wallHit.ownerSlot)) {
+            hitEnemyWall = wallHit;
+          }
+          continue;
+        }
       }
+      const moved = Math.hypot(nx - u.x, ny - u.y);
+      if (Math.abs(nx - u.x) > 0.002) u.facing = nx >= u.x ? 1 : -1;
+      u.x = nx;
+      u.y = ny;
+      u.walkPhase = ((u.walkPhase || 0) + moved * 3.9) % (Math.PI * 2);
+      movedAny = true;
+      break;
     }
 
+    u._blockedByWall = !movedAny ? hitEnemyWall : null;
     return Math.hypot(destX - u.x, destY - u.y) <= 0.2;
   }
 
@@ -2815,8 +2879,32 @@ window.AOE_GAME_SIM = (function () {
       if (aiRes.hudDirty) hudDirty = true;
     }
 
-    // 3. Base Villager Spawning & Archer Tower Auto-Defense
+    // 3. Self-Constructing Buildings (Walls: 1s, no villager), Base Villager Spawning & Archer Tower Auto-Defense
     for (const b of sim.buildings) {
+      if (b.underConstruction && b.selfConstructing) {
+        const dur = b.buildDuration || WALL_CONSTRUCTION_TIME;
+        b.buildProgress = Math.min(dur, (b.buildProgress || 0) + clampedDt);
+        const goalHp = b.targetHp || b.maxHp;
+        const startHp = Math.max(20, Math.round(goalHp * 0.2));
+        const hpRate = Math.max(0, (goalHp - startHp) / dur);
+        b.hp = Math.min(goalHp, b.hp + hpRate * clampedDt);
+        if (b.buildProgress >= dur) {
+          b.underConstruction = false;
+          b.selfConstructing = false;
+          b.hp = Math.min(b.maxHp, Math.max(b.hp, Math.round(goalHp)));
+          recordStat(sim, b.ownerSlot, 'buildingsBuilt', 1);
+          if (arePlayersAllied(sim, b.ownerSlot, sim.localSlot || 1)) {
+            revealCircle(world, Math.floor(b.x), Math.floor(b.y), 6);
+          }
+          pushVisualEvent(sim, { kind: 'chips', x: b.x, y: b.y, color: '#cbd5e1' });
+          if (window.AOE_AUDIO && b.ownerSlot === (sim.localSlot || 1)) {
+            window.AOE_AUDIO.play('build', { gain: 0.52 });
+          }
+          worldDirty = true;
+          hudDirty = true;
+        }
+        continue;
+      }
       if (b.underConstruction || b.relocating) continue;
       if (b.type === 'archer_tower') {
         if (b.attackCooldownTimer > 0) {
@@ -3612,6 +3700,13 @@ window.AOE_GAME_SIM = (function () {
       }
 
       const arrived = moveUnitToward(sim, world, u, u.moveDest.x, u.moveDest.y, dt);
+      if (u._blockedByWall && u._blockedByWall.hp > 0) {
+        u.attackTargetUnitId = null;
+        u.attackTargetBuildingId = u._blockedByWall.id;
+        u._blockedByWall = null;
+        u.state = 'attacking';
+        return;
+      }
       if (arrived) {
         u.moveDest = null;
         u.moveMode = 'go';
@@ -3673,6 +3768,11 @@ window.AOE_GAME_SIM = (function () {
 
       if (dist > effRange) {
         moveUnitToward(sim, world, u, targetX, targetY, dt);
+        if (u._blockedByWall && u._blockedByWall.hp > 0 && u._blockedByWall.id !== u.attackTargetBuildingId) {
+          u.attackTargetUnitId = null;
+          u.attackTargetBuildingId = u._blockedByWall.id;
+          u._blockedByWall = null;
+        }
       } else {
         u.facing = targetX >= u.x ? 1 : -1;
         if (u.attackCooldownTimer <= 0) {
@@ -4061,6 +4161,7 @@ window.AOE_GAME_SIM = (function () {
           o.uc = 1;
           o.bp = r2(b.buildProgress || 0);
           o.bd = b.buildDuration || BUILDING_CONSTRUCTION_TIME;
+          if (b.selfConstructing) o.sc = 1;
         }
         if (b.relocating) o.rl = 1;
         if (b.repairerUnitId) o.rp = 1;
@@ -4233,6 +4334,7 @@ window.AOE_GAME_SIM = (function () {
             : [],
           facing: bs.fa || 1,
           underConstruction: Boolean(bs.uc),
+          selfConstructing: Boolean(bs.sc),
           buildProgress: bs.bp || 0,
           buildDuration: bs.bd || BUILDING_CONSTRUCTION_TIME,
           relocating: Boolean(bs.rl),

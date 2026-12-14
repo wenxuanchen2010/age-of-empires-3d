@@ -3,7 +3,7 @@
  * Purely structural & visual metadata — no gameplay mechanics yet.
  */
 window.AOE_DATA = (function () {
-  const APP_VERSION = 'v3.4.0';
+  const APP_VERSION = 'v3.5.0';
   const MAX_PLAYERS = 10;
   const MIN_PLAYERS = 1;
 
@@ -394,6 +394,18 @@ window.AOE_DATA = (function () {
       range: 5.0,
       attackCooldown: 1.1,
       summary: 'Defense tower (4.5 Dmg · 5-tile range)',
+    },
+    {
+      id: 'wall',
+      name: 'Wall',
+      woodCost: 5,
+      ironCost: 5,
+      maxHp: 100,
+      radius: 0.5,
+      buildDuration: 1.0,
+      noVillagerNeeded: true,
+      continuousPlace: true,
+      summary: '1-tile stone wall (1s · No villager · 100 HP)',
     },
     {
       id: 'cart_grounds',

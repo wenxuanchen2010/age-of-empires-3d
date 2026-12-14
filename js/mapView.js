@@ -1620,10 +1620,12 @@ window.AOE_MAP_VIEW = (function () {
     }
 
     if (netMode === 'guest') {
+      const def = SIM.getBuildingDef(typeToPlace);
+      const isContinuous = Boolean(def && def.continuousPlace);
       const check = SIM.canPlaceBuilding(sim, mySlot, typeToPlace, tx, ty);
       if (check.ok) {
         window.AOE_NET.sendCommand('place_building', { typeId: typeToPlace, x: check.x, y: check.y });
-        if (!keepOpen) cancelPlacement();
+        if (!keepOpen && !isContinuous) cancelPlacement();
       } else {
         sim.floatingTexts.push({
           x: tx,
@@ -1641,21 +1643,36 @@ window.AOE_MAP_VIEW = (function () {
     if (res.ok) {
       const def = SIM.getBuildingDef(typeToPlace);
       const me = SIM.getPlayerBySlot(sim, mySlot);
-      const canPlaceAnother =
-        keepOpen &&
-        def &&
-        me &&
-        me.resources.wood >= (def.woodCost || 0) &&
-        me.resources.iron >= (def.ironCost || 0) &&
-        SIM.countAvailableBuilderVillagers(sim, mySlot) > 0;
-      if (!canPlaceAnother) {
-        cancelPlacement();
-      } else {
-        // Offset preview slightly so next multi-placed building sits neatly adjacent
-        hoverWorld.x = res.building.x + (def.radius * 2 + 0.2);
-        hoverWorld.y = res.building.y;
-        hoverWorld.valid = true;
+      const isContinuous = Boolean(def && def.continuousPlace);
+      if (isContinuous) {
+        // Walls stay in continuous building mode until the user explicitly clicks Cancel / Back or presses Esc!
+        const isTouchNow =
+          lastPointerType === 'touch' ||
+          (typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches);
+        if (isTouchNow) {
+          hoverWorld.x = res.building.x + 1.0;
+          hoverWorld.y = res.building.y;
+          hoverWorld.valid = true;
+        }
         updateTouchPlaceConfirmState();
+      } else {
+        const hasBuilder = def && def.noVillagerNeeded ? true : SIM.countAvailableBuilderVillagers(sim, mySlot) > 0;
+        const canPlaceAnother =
+          keepOpen &&
+          def &&
+          me &&
+          me.resources.wood >= (def.woodCost || 0) &&
+          me.resources.iron >= (def.ironCost || 0) &&
+          hasBuilder;
+        if (!canPlaceAnother) {
+          cancelPlacement();
+        } else {
+          // Offset preview slightly so next multi-placed building sits neatly adjacent
+          hoverWorld.x = res.building.x + (def.radius * 2 + 0.2);
+          hoverWorld.y = res.building.y;
+          hoverWorld.valid = true;
+          updateTouchPlaceConfirmState();
+        }
       }
       rebuildMinimapBuffer(true);
       updateHudCounters();
@@ -1931,7 +1948,8 @@ window.AOE_MAP_VIEW = (function () {
     refreshSquadUI();
     closeBuildMenu();
     placingBuildingType = typeId;
-    multiPlaceMode = false;
+    const isContinuous = Boolean(def.continuousPlace);
+    multiPlaceMode = isContinuous;
     const isTouch =
       lastPointerType === 'touch' ||
       (typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches);
@@ -1945,18 +1963,28 @@ window.AOE_MAP_VIEW = (function () {
 
     const costLabel = I18N ? I18N.costText(def.woodCost, def.ironCost) : `${def.woodCost} Wood`;
     const bName = I18N ? I18N.buildingName(def.id) : def.name;
-    elPlacementText.textContent = isTouch
-      ? t('touch_place_banner', { name: bName, cost: costLabel })
-      : t('placing_banner', { name: bName, cost: costLabel });
+    if (isContinuous) {
+      elPlacementText.textContent = isTouch
+        ? t('touch_place_wall_banner', { name: bName, cost: costLabel })
+        : t('placing_wall_banner', { name: bName, cost: costLabel });
+    } else {
+      elPlacementText.textContent = isTouch
+        ? t('touch_place_banner', { name: bName, cost: costLabel })
+        : t('placing_banner', { name: bName, cost: costLabel });
+    }
 
     if (btnConfirmPlace) {
       btnConfirmPlace.classList.remove('hidden');
       updateTouchPlaceConfirmState();
     }
     if (btnMultiPlace) {
-      btnMultiPlace.classList.remove('hidden');
-      btnMultiPlace.classList.remove('active');
-      btnMultiPlace.setAttribute('aria-pressed', 'false');
+      if (isContinuous) {
+        btnMultiPlace.classList.add('hidden');
+      } else {
+        btnMultiPlace.classList.remove('hidden');
+        btnMultiPlace.classList.remove('active');
+        btnMultiPlace.setAttribute('aria-pressed', 'false');
+      }
     }
     elPlacementBanner.classList.remove('hidden');
     worldCanvas.style.cursor = 'crosshair';
@@ -2970,7 +2998,8 @@ window.AOE_MAP_VIEW = (function () {
 
       // 2. Repair / Resume Build button
       const bindBpopTrainBtn = (btn) => {
-      if (!btn) return;
+      if (!btn || btn.dataset.trainBound === '1') return;
+      btn.dataset.trainBound = '1';
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
         if (!sim || !sim.selectedBuildingId) return;
@@ -2994,7 +3023,7 @@ window.AOE_MAP_VIEW = (function () {
     bindBpopTrainBtn(btnBpopTrain2);
 
     if (btnBpopRepair) {
-        const canResume = isConstructing && !b.builderUnitId;
+        const canResume = isConstructing && !b.builderUnitId && !b.selfConstructing;
         const needsRepair = !isConstructing && !isRelocating && b.hp < b.maxHp;
         const showRepair = !isRelocating;
         btnBpopRepair.classList.toggle('hidden', !showRepair);
@@ -4227,7 +4256,7 @@ window.AOE_MAP_VIEW = (function () {
           if (sp) {
             const def = SIM.getBuildingDef(placementGhost.type);
             const bName = I18N ? I18N.buildingName(placementGhost.type) : (def ? def.name : placementGhost.type);
-            const sizeTag = placementGhost.type === 'base' ? '4×4' : '2×2';
+            const sizeTag = placementGhost.type === 'base' ? '4×4' : placementGhost.type === 'wall' ? '1×1' : '2×2';
             const tipText = placementGhost.valid
               ? `✓ ${bName} (${sizeTag} · ${t('alt_short', { n: placementGhost.elev })})`
               : `✖ ${placementGhost.reason || t('err_blocked_terrain')}`;

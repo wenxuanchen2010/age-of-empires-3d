@@ -56,6 +56,7 @@ window.AOE_I18N = (function () {
       place_confirm: 'Confirm Place',
       place_multi: 'Multi',
       touch_place_banner: 'Placing {name} ({cost}) · Drag preview or tap map, then tap Confirm',
+      touch_place_wall_banner: 'Building {name} ({cost} · 1s, no villager) · Tap tiles continuously · Tap Cancel to exit',
       num_players: 'Number of Players',
       num_players_hint: 'Choose up to 10 empires in this match',
       randomize_ai: 'Randomize AI',
@@ -242,6 +243,7 @@ window.AOE_I18N = (function () {
 
       // Build Placement & Commands
       placing_banner: 'Placing {name} ({cost}) · Click map to place',
+      placing_wall_banner: 'Building {name} ({cost} · 1s, no villager) · Click tiles continuously · Click Cancel or Esc to exit',
       cmd_villager_go: 'Commanding {name} to Go · Click destination on map',
       cmd_unit_attack: 'Attack: {name} (ignores enemies until destination) · Click destination',
       cmd_unit_go: 'Go: {name} (attacks troops, villagers & buildings on way) · Click destination',
@@ -498,6 +500,7 @@ window.AOE_I18N = (function () {
       place_confirm: '确认放置',
       place_multi: '连续建造',
       touch_place_banner: '正在放置：{name}（{cost}）· 拖动预览或轻点地图后点击“确认放置”',
+      touch_place_wall_banner: '连续建墙：{name}（{cost} · 1秒自动建成，无需村民）· 连续点击放置 · 点“取消”退出',
       num_players: '玩家数量',
       num_players_hint: '本局最多可选择 10 个帝国同场竞技',
       randomize_ai: '随机分配 AI',
@@ -677,6 +680,7 @@ window.AOE_I18N = (function () {
       res_pop: '人口',
 
       placing_banner: '正在建造：{name}（{cost}）· 点击地图空地放置',
+      placing_wall_banner: '连续建墙：{name}（{cost} · 1秒自动建成，无需村民）· 连续点击空地放置 · 点“取消”或按 Esc 退出',
       cmd_villager_go: '指令 {name} 前往 · 请在地图点击目标位置',
       cmd_unit_attack: '强行军（Attack）：{name}（途中无视敌人直达目标）· 点击目的地',
       cmd_unit_go: '行军警戒（Go）：{name}（途中自动攻击可见敌人）· 点击目的地',
@@ -929,6 +933,7 @@ window.AOE_I18N = (function () {
       place_confirm: 'Confirmar',
       place_multi: 'Múltiple',
       touch_place_banner: 'Colocando {name} ({cost}) · Arrastra la vista previa y pulsa Confirmar',
+      touch_place_wall_banner: 'Construyendo {name} ({cost} · 1s, sin aldeano) · Toca casillas seguido · Pulsa Cancelar para salir',
       num_players: 'Número de Jugadores',
       num_players_hint: 'Elige hasta 10 imperios en esta partida',
       randomize_ai: 'Aleatorizar IA',
@@ -1108,6 +1113,7 @@ window.AOE_I18N = (function () {
       res_pop: 'Pob.',
 
       placing_banner: 'Colocando {name} ({cost}) · Clic en el mapa para construir',
+      placing_wall_banner: 'Construyendo {name} ({cost} · 1s, sin aldeano) · Clic continuo en casillas · Cancelar o Esc para salir',
       cmd_villager_go: 'Ordenando a {name} ir · Haz clic en el destino',
       cmd_unit_attack: 'Atacar: {name} (ignora enemigos hasta llegar) · Clic en destino',
       cmd_unit_go: 'Ir: {name} (ataca enemigos vistos en camino) · Clic en destino',
@@ -1582,6 +1588,11 @@ window.AOE_I18N = (function () {
         en: ['Archer Tower', 'Defense tower (4.5 Dmg · 5-tile range)'],
         zh: ['箭塔', '防御塔（4.5 攻击 · 5 格射程）'],
         es: ['Torre de Arqueros', 'Torre defensiva (4.5 Daño · alcance 5)'],
+      },
+      wall: {
+        en: ['Wall', '1-tile stone wall (1s · No villager · 100 HP)'],
+        zh: ['城墙', '1 格石墙（1秒自动建成 · 无需村民 · 100 生命 · 连续建造）'],
+        es: ['Muro', 'Muro de piedra de 1 casilla (1s · Sin aldeano · 100 HP)'],
       },
       cart_grounds: {
         en: ['Cart Grounds', 'Rome · Trains Chariot (30s · 20 Gold · 3 Pop)'],
@@ -2171,14 +2182,23 @@ window.AOE_I18N = (function () {
           : ['Building', 'Availability', 'Cost', 'HP', 'Size', 'Function & Society Notes'];
       const intro =
         currentLang === 'zh'
-          ? '<strong>建筑规则：</strong>除基地外所有建筑均占 <strong>4 格（2×2）</strong>。每座农田/矿场或军事训练建筑同时仅允许 <strong>1 名村民</strong>工作或训练。'
+          ? '<strong>建筑规则：</strong>普通建筑占 <strong>4 格（2×2）</strong>且需 1 名村民耗时 10 秒建造；<strong>城墙</strong>仅占 <strong>1 格</strong>（5 木 · 5 铁 · 100 生命），<strong>1 秒自动建成无需村民</strong>，点击城墙后可连续建墙直至点击取消。每座农田/矿场或军事训练建筑同时仅允许 <strong>1 名村民</strong>工作或训练。'
           : currentLang === 'es'
-          ? '<strong>Reglas de Edificios:</strong> Todos salvo la Base ocupan <strong>4 casillas (2×2)</strong>. Solo <strong>1 aldeano</strong> puede trabajar o entrenar por edificio a la vez.'
-          : '<strong>Building Rules:</strong> Every building except the Base occupies <strong>4 tiles (2×2)</strong>. Only <strong>1 villager</strong> can work a Farm/Mine or train at any military station at a time.';
+          ? '<strong>Reglas de Edificios:</strong> Los edificios normales ocupan <strong>4 casillas (2×2)</strong> y requieren 1 aldeano (10s); los <strong>Muros</strong> ocupan <strong>1 casilla</strong> (5 Madera · 5 Hierro · 100 HP), se construyen solos en <strong>1s sin aldeano</strong> y permanecen activos para colocar en serie hasta pulsar Cancelar.'
+          : '<strong>Building Rules:</strong> Standard buildings occupy <strong>4 tiles (2×2)</strong> and take 1 villager (10s); <strong>Walls</strong> cover <strong>1 tile</strong> (5 Wood · 5 Iron · 100 HP), self-build in <strong>1s with no villager</strong>, and stay in continuous wall-building mode until you click Cancel. Only <strong>1 villager</strong> can work a Farm/Mine or train at any military station at a time.';
 
       const rows = BUILDINGS.map((b) => {
         const cost = costText(b.woodCost, b.ironCost);
-        const sz = b.id === 'base' ? t('size_base') : t('size_4tiles');
+        const sz =
+          b.id === 'base'
+            ? t('size_base')
+            : b.id === 'wall'
+            ? currentLang === 'zh'
+              ? '1 格 (1×1)'
+              : currentLang === 'es'
+              ? '1 casilla (1×1)'
+              : '1 tile (1×1)'
+            : t('size_4tiles');
         const ownerTag = b.societyId
           ? `<span class="rules-tag">${escapeHtml(t('clan_only', { name: societyName(b.societyId) }))}</span>`
           : b.id === 'training_grounds'
@@ -2398,9 +2418,37 @@ window.AOE_I18N = (function () {
   function getReleaseNotesHtml(escapeHtml) {
     const RELEASES = [
       {
-        version: 'v3.4.0',
+        version: 'v3.5.0',
         date: '2026-12-13',
         latest: true,
+        tag: { en: 'Stone Walls · Continuous Build', zh: '石砌城墙 · 连续建墙', es: 'Muros de Piedra · Modo Continuo' },
+        title: {
+          en: '1-Tile Stone Walls (1s Auto-Build, No Villager, 100 HP) & Persistent Continuous Wall-Building Mode',
+          zh: '新增 1 格石砌城墙（1 秒自动建成 · 无需村民 · 100 生命值）与连续建墙模式',
+          es: 'Muros de Piedra de 1 Casilla (1s Sin Aldeano · 100 HP) y Modo Continuo de Construcción',
+        },
+        items: {
+          en: [
+            '<strong>1-Tile Stone Walls (<code>5 Wood · 5 Iron · 100 HP</code>)</strong>: Available to all 10 civilizations with a sculpted 3D crenellated ashlar-stone wall model (full PBR stone masonry &amp; Sobel normal relief) and crisp 1×1 placement preview.',
+            '<strong>1-Second Self-Construction (No Villager Required)</strong>: Walls automatically construct themselves over <code>1.0s</code> without pulling or requiring any villager, blocking movement and forcing enemy armies to breach them.',
+            '<strong>Persistent Wall-Building Mode</strong>: Unlike other buildings that exit placement after each build, selecting <strong>Wall</strong> keeps wall-building mode active continuously so you can place an entire wall line tile by tile until you click <strong>Cancel</strong> (or press <code>Esc</code>).',
+          ],
+          zh: [
+            '<strong>1 格石砌城墙（<code>5 木 · 5 铁 · 100 生命</code>）</strong>：全 10 文明通用，配备精雕 3D 雉堞灰浆石墙模型（完整 PBR 砖石纹理与法线凹凸）及精确 1×1 占格预览。',
+            '<strong>1 秒自动建成（无需村民）</strong>：城墙放置后无需派遣村民，1 秒内自动拔地而起并拥有 100 生命值；可阻挡单位通行，迫使敌军先攻破城墙。',
+            '<strong>连续建墙模式</strong>：区别于其他建筑每放一座就退出建造，选中<strong>城墙</strong>后将持续保持建造状态，可连续点击铺设整段防线，直到点击<strong>取消</strong>或按 <code>Esc</code> 才退出。',
+          ],
+          es: [
+            '<strong>Muros de Piedra de 1 Casilla (<code>5 Madera · 5 Hierro · 100 HP</code>)</strong>: Disponibles para las 10 civilizaciones con modelo 3D almenado PBR y vista previa 1×1.',
+            '<strong>Autoconstrucción en 1s (Sin Aldeano)</strong>: Los muros se levantan solos en <code>1.0s</code> sin ocupar aldeanos, bloquean el paso y obligan a los enemigos a derribarlos.',
+            '<strong>Modo Continuo Persistente</strong>: Al elegir <strong>Muro</strong>, el modo de colocación permanece activo tras cada clic para construir murallas completas hasta pulsar <strong>Cancelar</strong> o <code>Esc</code>.',
+          ],
+        },
+      },
+      {
+        version: 'v3.4.0',
+        date: '2026-12-13',
+        latest: false,
         tag: { en: 'Training Bars · 3D Preview · Flat Build', zh: '训练进度条 · 3D 预览 · 平地建造', es: 'Progreso · Vista Previa 3D · Altitud' },
         title: {
           en: 'Live Villager/Troop Training Progress Bars, Full 3D Building Placement Preview & Same-Altitude Building Rule',

@@ -450,19 +450,20 @@ window.AOE_RENDER_SPRITES = (function () {
 
     // Canvas size in world tiles (tall buildings get generous upward headroom!)
     const isBase = type === 'base';
+    const isWall = type === 'wall';
     const isTall =
       type === 'archer_tower' ||
       type === 'mosque' ||
       type === 'elephant_training' ||
       type === 'mine' ||
       type === 'farm';
-    const wTiles = isBase ? 5.6 : 4.1;
-    const hTiles = isBase ? 5.6 : isTall ? 4.8 : 4.2;
+    const wTiles = isBase ? 5.6 : isWall ? 2.2 : 4.1;
+    const hTiles = isBase ? 5.6 : isWall ? 2.6 : isTall ? 4.8 : 4.2;
 
     const canvas = makeCanvas(wTiles * S, hTiles * S);
     const ctx = canvas.getContext('2d');
     const ax = canvas.width * 0.5;
-    const ay = canvas.height * (isBase ? 0.62 : isTall ? 0.72 : 0.68);
+    const ay = canvas.height * (isBase ? 0.62 : isWall ? 0.66 : isTall ? 0.72 : 0.68);
     const u = S; // 1 world tile = 48px in sprite space
 
     const team = colorHex || '#2b6cb0';
@@ -1270,6 +1271,43 @@ window.AOE_RENDER_SPRITES = (function () {
         ctx.beginPath();
         ctx.arc(ax + 7, gy - 11, 10, -Math.PI * 0.45, Math.PI * 0.45);
         ctx.stroke();
+        break;
+      }
+
+      case 'wall': {
+        // 1-TILE CRENELLATED STONE WALL FORTIFICATION
+        drawCastShadow(ctx, ax + u * 0.14, ay + u * 0.14, u * 0.62, u * 0.42, 0.08);
+        // Solid 1x1 stone rampart block
+        drawIsoBox(ctx, ax - u * 0.50, ay - u * 0.24, u * 1.00, u * 0.66, u * 0.68, '#d4cab6', '#b8ad97', '#867b67', ink);
+        // Dressed ashlar masonry seam lines
+        ctx.strokeStyle = 'rgba(30, 24, 18, 0.32)';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(ax - u * 0.48, ay - u * 0.04);
+        ctx.lineTo(ax + u * 0.48, ay - u * 0.04);
+        ctx.moveTo(ax - u * 0.48, ay + u * 0.18);
+        ctx.lineTo(ax + u * 0.48, ay + u * 0.18);
+        ctx.moveTo(ax, ay - u * 0.24);
+        ctx.lineTo(ax, ay - u * 0.04);
+        ctx.moveTo(ax - u * 0.22, ay - u * 0.04);
+        ctx.lineTo(ax - u * 0.22, ay + u * 0.18);
+        ctx.moveTo(ax + u * 0.22, ay - u * 0.04);
+        ctx.lineTo(ax + u * 0.22, ay + u * 0.18);
+        ctx.stroke();
+        // Team crest stripe under parapet
+        ctx.fillStyle = team;
+        ctx.fillRect(ax - u * 0.48, ay - u * 0.34, u * 0.96, u * 0.11);
+        // Recessed defensive arrow slit
+        ctx.fillStyle = '#201b16';
+        ctx.fillRect(ax - u * 0.06, ay - u * 0.10, u * 0.12, u * 0.30);
+        // 3 crenellated stone merlons along top rampart
+        ctx.fillStyle = '#ddd3bf';
+        ctx.strokeStyle = ink;
+        ctx.lineWidth = 2.0;
+        for (const mx of [-0.36, 0, 0.36]) {
+          ctx.fillRect(ax + mx * u - u * 0.13, ay - u * 0.60, u * 0.26, u * 0.22);
+          ctx.strokeRect(ax + mx * u - u * 0.13, ay - u * 0.60, u * 0.26, u * 0.22);
+        }
         break;
       }
 

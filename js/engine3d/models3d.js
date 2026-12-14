@@ -944,6 +944,47 @@ function geomArcherTower() {
   return mergeParts(p);
 }
 
+// 9b. Stone Wall (1x1 Tile Fortification) — Ashlar Plinth, Thick Rampart, Parapet & 4 Crenellated Merlons
+function geomWall() {
+  const p = [];
+  // Stepped wide ashlar stone footing (fills exact 1x1 tile seamlessly with adjacent walls)
+  const plinth = new THREE.BoxGeometry(1.02, 0.24, 1.02);
+  plinth.translate(0, 0.12, 0);
+  p.push(tag(plinth, 0.58, 0.55, 0.49, 0, MAT_STONE));
+
+  // Main fortified ashlar masonry body
+  const body = new THREE.BoxGeometry(0.98, 0.88, 0.98);
+  body.translate(0, 0.66, 0);
+  p.push(tag(body, 0.78, 0.75, 0.69, 0, MAT_STONE));
+
+  // Recessed dark defensive arrow slits on front & sides
+  const slitF = new THREE.BoxGeometry(0.10, 0.34, 0.06);
+  slitF.translate(0, 0.68, 0.48);
+  p.push(tag(slitF, 0.14, 0.14, 0.18, 0, MAT_STONE));
+  const slitB = new THREE.BoxGeometry(0.10, 0.34, 0.06);
+  slitB.translate(0, 0.68, -0.48);
+  p.push(tag(slitB, 0.14, 0.14, 0.18, 0, MAT_STONE));
+
+  // Overhanging upper parapet cornice ledge
+  const cornice = new THREE.BoxGeometry(1.04, 0.14, 1.04);
+  cornice.translate(0, 1.15, 0);
+  p.push(tag(cornice, 0.64, 0.61, 0.55, 0, MAT_STONE));
+
+  // Subtle team-colored trim band under parapet so ownership is unmistakable in combat
+  const trim = new THREE.BoxGeometry(1.01, 0.09, 1.01);
+  trim.translate(0, 1.04, 0);
+  p.push(tag(trim, 1, 1, 1, 0.88, MAT_CLOTH));
+
+  // 4 sculpted corner crenellated merlons on top of the wall
+  const merlonOffsets = [[-0.34, -0.34], [0.34, -0.34], [-0.34, 0.34], [0.34, 0.34]];
+  for (const [mx, mz] of merlonOffsets) {
+    const merlon = new THREE.BoxGeometry(0.28, 0.28, 0.28);
+    merlon.translate(mx, 1.36, mz);
+    p.push(tag(merlon, 0.84, 0.81, 0.75, 0, MAT_STONE));
+  }
+  return mergeParts(p);
+}
+
 // 10. Cart Grounds (Rome) — Triumphal Roman Marble Arch, Eagle Crest & Twin Gilded Wheels
 function geomCartGrounds() {
   const p = [];
@@ -1594,7 +1635,7 @@ function makeLeanUnitLOD1(kind) {
 
 export const BUILDING_TYPES_3D = [
   'base', 'hut', 'farm', 'mine', 'gold_mine',
-  'training_grounds', 'archery_academy', 'horse_field', 'archer_tower',
+  'training_grounds', 'archery_academy', 'horse_field', 'archer_tower', 'wall',
   'cart_grounds', 'agoge', 'elephant_training', 'mosque',
 ];
 
@@ -1615,6 +1656,7 @@ export function buildAllBuildingGeometries() {
     archery_academy: geomArcheryAcademy(),
     horse_field: geomHorseField(),
     archer_tower: geomArcherTower(),
+    wall: geomWall(),
     cart_grounds: geomCartGrounds(),
     agoge: geomAgoge(),
     elephant_training: geomElephantTraining(),
