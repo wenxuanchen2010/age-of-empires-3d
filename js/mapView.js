@@ -3284,12 +3284,16 @@ window.AOE_MAP_VIEW = (function () {
       .map((p) => {
         const pop = SIM.getPlayerPopulation(sim, p.slot);
         const cap = SIM.getPlayerPopCap(sim, p.slot);
-        const teamBadge =
-          sim.teamMode && p.team
-            ? `<span class="pop-team-badge t${p.team}">T${p.team}</span>`
-            : '';
+        const isRevBoss = SIM.isRevolutionBoss && SIM.isRevolutionBoss(sim, p.slot);
+        const teamBadge = isRevBoss
+          ? `<span class="pop-team-badge rev-boss" title="Revolution Boss (300 Pop · ${sim.revolutionEnemyCount}× Res · ½ Build · +20 Troop HP)">👑</span>`
+          : sim.gameMode === 'revolution'
+          ? `<span class="pop-team-badge t2">⚔️</span>`
+          : sim.teamMode && p.team
+          ? `<span class="pop-team-badge t${p.team}">T${p.team}</span>`
+          : '';
         return `
-          <div class="pop-row${p.slot === mySlot ? ' is-human' : ''}${p.eliminated ? ' eliminated' : ''}">
+          <div class="pop-row${p.slot === mySlot ? ' is-human' : ''}${isRevBoss ? ' is-rev-boss' : ''}${p.eliminated ? ' eliminated' : ''}">
             <div class="pop-row-left">
               <span class="pop-dot" style="background:${p.color.hex}"></span>
               ${teamBadge}
@@ -4444,13 +4448,30 @@ window.AOE_MAP_VIEW = (function () {
       const sizeName = I18N ? I18N.worldSizeLabel(currentConfig.worldSize) : currentConfig.worldSize;
       const diffName = I18N ? I18N.difficultyLabel(currentConfig.aiDifficulty) : currentConfig.aiDifficulty;
       const roomPrefix = roomCode ? `${escapeHtml(roomCode)} · ` : '';
-      const teamPrefix = sim.teamMode && me && me.team ? `T${me.team} · ` : '';
+      const isRev = currentConfig.gameMode === 'revolution';
+      const isMeBoss = isRev && SIM.isRevolutionBoss && SIM.isRevolutionBoss(sim, mySlot);
+      const revFoes = sim.revolutionEnemyCount || Math.max(1, sim.players.length - 1);
+      const teamPrefix = isRev
+        ? isMeBoss
+          ? `👑 1v${revFoes} (${revFoes}×) · `
+          : `⚔️ ${escapeHtml(t('rev_rebel_pill'))} · `
+        : sim.teamMode && me && me.team
+        ? `T${me.team} · `
+        : '';
       const gmPrefix =
         currentConfig.gameMode === 'deathmatch'
           ? `⚔️ ${escapeHtml(I18N && I18N.gameModeLabel ? I18N.gameModeLabel('deathmatch') : 'Deathmatch')} · `
+          : isRev
+          ? `👑 ${escapeHtml(I18N && I18N.gameModeLabel ? I18N.gameModeLabel('revolution') : 'Revolution')} · `
+          : '';
+      const modeChipCls =
+        currentConfig.gameMode === 'deathmatch'
+          ? ' mode-deathmatch'
+          : isRev
+          ? ' mode-revolution'
           : '';
       elHudMapMeta.innerHTML = `
-        <span class="summary-chip${currentConfig.gameMode === 'deathmatch' ? ' mode-deathmatch' : ''}" title="${escapeHtml(mySocPerk ? `${mySocName}: ${mySocPerk} · ${diffName}` : diffName)}">${roomPrefix}${teamPrefix}${gmPrefix}<strong>${escapeHtml(mySocName)}</strong> · ${escapeHtml(mapName)} · ${escapeHtml(sizeName)}</span>
+        <span class="summary-chip${modeChipCls}" title="${escapeHtml(mySocPerk ? `${mySocName}: ${mySocPerk} · ${diffName}` : diffName)}">${roomPrefix}${gmPrefix}${teamPrefix}<strong>${escapeHtml(mySocName)}</strong> · ${escapeHtml(mapName)} · ${escapeHtml(sizeName)}</span>
       `;
     }
     renderHudMapMeta();

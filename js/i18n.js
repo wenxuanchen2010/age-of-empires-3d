@@ -73,6 +73,10 @@ window.AOE_I18N = (function () {
       gamemode_modal_eyebrow: 'Match Format',
       gamemode_modal_title: 'Select Game Mode',
       selected_badge: 'Selected',
+      rev_boss_pill: 'Boss',
+      rev_rebel_pill: 'Rebel',
+      rev_boss_tip: 'Designated 1 vs {n} Boss · 300 Pop Cap · ½ Build Time · {n}× Resources · +20 Troop HP',
+      rev_rebel_tip: 'Click to make this player/AI the 1-vs-All Revolution Boss',
       world_size: 'World Size',
       world_size_hint: 'Scale of the realm',
       ai_difficulty: 'AI Level Difficulty',
@@ -517,6 +521,10 @@ window.AOE_I18N = (function () {
       gamemode_modal_eyebrow: '对局模式',
       gamemode_modal_title: '选择游戏模式',
       selected_badge: '已选择',
+      rev_boss_pill: '霸主',
+      rev_rebel_pill: '义军',
+      rev_boss_tip: '指定 1 打 {n} 霸主 · 300 人口上限 · 建造耗时减半 · {n} 倍资源获取 · 部队 +20 生命',
+      rev_rebel_tip: '点击将此玩家/AI 指定为革命模式 1 打多霸主',
       world_size: '地图尺寸',
       world_size_hint: '疆域规模',
       ai_difficulty: 'AI 难度等级',
@@ -950,6 +958,10 @@ window.AOE_I18N = (function () {
       gamemode_modal_eyebrow: 'Formato de Partida',
       gamemode_modal_title: 'Seleccionar Modo de Juego',
       selected_badge: 'Activo',
+      rev_boss_pill: 'Jefe',
+      rev_rebel_pill: 'Rebelde',
+      rev_boss_tip: 'Jefe designado 1 vs {n} · Límite 300 Pob. · ½ Tiempo de construcción · {n}× Recursos · +20 HP Tropas',
+      rev_rebel_tip: 'Haz clic para designar a este jugador/IA como Jefe de Revolución',
       world_size: 'Tamaño del Mundo',
       world_size_hint: 'Escala del reino',
       ai_difficulty: 'Dificultad de la IA',
@@ -1409,6 +1421,44 @@ window.AOE_I18N = (function () {
             '👷 <strong>10 Aldeanos</strong> + 1 Base',
             '🪵 <strong>1,000 Madera</strong> · 🍖 <strong>1,000 Comida</strong>',
             '⛏️ <strong>2,000 Hierro</strong> · 🪙 <strong>500 Oro</strong>',
+          ],
+        },
+      },
+      revolution: {
+        en: {
+          label: 'Revolution',
+          desc: '1 vs All · Boss: 300 Pop · ½ Build Time · N× Res · +20 Troop HP',
+          tag: '1 vs All Boss',
+          summary: 'All players & AI unite to overthrow one designated Boss empire (pick any player/AI in the roster). The Boss gains massive asymmetric power scaling with enemy count.',
+          specs: [
+            '👑 <strong>1 vs All</strong> (Pick Boss in Roster)',
+            '👥 <strong>300 Pop Cap</strong> for Boss',
+            '⚡ <strong>½ Build Time</strong> on all buildings',
+            '💰 <strong>N× Resources</strong> · 🛡️ <strong>+20 Troop HP</strong>',
+          ],
+        },
+        zh: {
+          label: '革命模式',
+          desc: '1 打多 · 霸主 300 人口 · 建造减半 · N 倍资源 · 部队 +20 血',
+          tag: '1 打多霸主战',
+          summary: '所有其他玩家与 AI 结成义军联军讨伐 1 名指定霸主（可在阵容栏任意点选玩家或 AI）。霸主获得随对手数量倍增的超强帝国加成！',
+          specs: [
+            '👑 <strong>全员围攻 1 人</strong>（阵容栏点选霸主）',
+            '👥 霸主专属 <strong>300 人口上限</strong>',
+            '⚡ 全部建筑 <strong>建造耗时减半</strong>',
+            '💰 <strong>N 倍资源获取</strong> · 🛡️ <strong>部队 +20 生命</strong>',
+          ],
+        },
+        es: {
+          label: 'Revolución',
+          desc: '1 vs Todos · Jefe: 300 Pob. · ½ Construcción · N× Rec. · +20 HP',
+          tag: 'Jefe 1 vs Todos',
+          summary: 'Todos los demás jugadores e IA se alían contra un único Jefe designado (elige cualquiera en la lista), quien recibe mejoras masivas según el número de rivales.',
+          specs: [
+            '👑 <strong>1 vs Todos</strong> (Elige Jefe en lista)',
+            '👥 <strong>300 Límite de Pob.</strong> para el Jefe',
+            '⚡ <strong>½ Tiempo</strong> en todos los edificios',
+            '💰 <strong>N× Recursos</strong> · 🛡️ <strong>+20 HP Tropas</strong>',
           ],
         },
       },
@@ -2418,9 +2468,34 @@ window.AOE_I18N = (function () {
   function getReleaseNotesHtml(escapeHtml) {
     const RELEASES = [
       {
-        version: 'v3.5.1',
+        version: 'v3.6.0',
         date: '2026-12-13',
         latest: true,
+        tag: { en: 'New Mode · Revolution', zh: '全新模式 · 革命模式', es: 'Nuevo Modo · Revolución' },
+        title: {
+          en: 'New Game Mode: Revolution (1 vs All Boss — 300 Pop Cap, ½ Build Time, N× Resources & +20 Troop HP)',
+          zh: '全新游戏模式：革命模式（1 打多霸主战 — 300 人口上限、建造耗时减半、N 倍资源与部队 +20 生命）',
+          es: 'Nuevo Modo de Juego: Revolución (Jefe 1 vs Todos — 300 Pob., ½ Construcción, N× Recursos y +20 HP)',
+        },
+        items: {
+          en: [
+            '<strong>Revolution 1-vs-All Game Mode</strong>: Added <strong>Revolution</strong> to the Game Mode picker (Singleplayer &amp; 10-Player Multiplayer). Click the <strong>👑 Boss / ⚔️ Rebel</strong> pill on any player or AI row in the roster to designate the one-man Boss team while all other players &amp; AI unite as allied Rebels.',
+            '<strong>Boss Asymmetric Buffs</strong>: The designated Boss receives a <strong>300 Population Cap</strong>, <strong>½ build time</strong> on all buildings (5s standard, 0.5s walls, 2.5s relocations), <strong>N× resource gain</strong> scaled to the exact number of opponents (1v2 = 2×, 1v3 = 3×, 1v9 = 9× across Wood, Berries, Farms, Iron Mines &amp; Gold Mines), and <strong>+20 extra HP</strong> on all military troops.',
+          ],
+          zh: [
+            '<strong>全新「革命模式」1 打多玩法</strong>：在游戏模式选择弹窗中新增<strong>革命模式</strong>（支持单人与 10 人多人联机）。在阵容列表任意点击玩家或 AI 的<strong>「👑 霸主 / ⚔️ 义军」</strong>按钮即可指定单人霸主，其余全部玩家与 AI 自动结盟共同讨伐。',
+            '<strong>霸主专属非对称强化</strong>：指定霸主直接拥有 <strong>300 人口上限</strong>、所有建筑<strong>建造时间减半</strong>（常规 5 秒 / 城墙 0.5 秒 / 搬迁 2.5 秒）、全来源资源按对手数量<strong>倍增</strong>（1v2 双倍、1v3 三倍、1v9 九倍，覆盖伐木/采果/农田/铁矿/金矿），以及所有战斗兵种额外获得 <strong>+20 生命值</strong>！',
+          ],
+          es: [
+            '<strong>Nuevo Modo Revolución (1 vs Todos)</strong>: Disponible en Un Jugador y Multijugador hasta 10 jugadores. Haz clic en <strong>👑 Jefe / ⚔️ Rebelde</strong> en la lista para elegir al Jefe solitario mientras todos los demás luchan aliados.',
+            '<strong>Ventajas del Jefe</strong>: <strong>300 de Población</strong>, <strong>½ tiempo de construcción</strong> en todos los edificios, <strong>N× ganancia de recursos</strong> según el número de oponentes (1v2 = 2×, 1v3 = 3×) y <strong>+20 HP extra</strong> en todas las tropas militares.',
+          ],
+        },
+      },
+      {
+        version: 'v3.5.1',
+        date: '2026-12-13',
+        latest: false,
         tag: { en: 'Wall Pathfinding Fix', zh: '城墙自动绕路优化', es: 'Rutas alrededor de Muros' },
         title: {
           en: 'Automatic A* Pathfinding Around Walls — Villagers & Troops Never Get Stuck',

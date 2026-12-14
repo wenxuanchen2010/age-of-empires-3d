@@ -3,7 +3,7 @@
  * Purely structural & visual metadata — no gameplay mechanics yet.
  */
 window.AOE_DATA = (function () {
-  const APP_VERSION = 'v3.5.1';
+  const APP_VERSION = 'v3.6.0';
   const MAX_PLAYERS = 10;
   const MIN_PLAYERS = 1;
 
@@ -37,6 +37,11 @@ window.AOE_DATA = (function () {
       id: 'deathmatch',
       label: 'Deathmatch',
       desc: '10 Huts · 10 Villagers · 1000W · 2000I · 1000F · 500G',
+    },
+    {
+      id: 'revolution',
+      label: 'Revolution',
+      desc: '1 vs All · Boss: 300 Pop · ½ Build Time · N× Res · +20 Troop HP',
     },
   ];
 

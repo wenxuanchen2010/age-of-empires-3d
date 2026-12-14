@@ -122,32 +122,44 @@
     return item ? item.label || item.name : id;
   }
 
+  function normalizeGameMode(id) {
+    return id === 'deathmatch' ? 'deathmatch' : id === 'revolution' ? 'revolution' : 'classic';
+  }
+
+  function getGameModeIcon(id) {
+    return id === 'deathmatch' ? '⚔️' : id === 'revolution' ? '👑' : '🏰';
+  }
+
   function renderHeaderSummary(state) {
-    const modeId = state.gameMode === 'deathmatch' ? 'deathmatch' : 'classic';
+    const modeId = normalizeGameMode(state.gameMode);
     const modeLabel = I18N && I18N.gameModeLabel ? I18N.gameModeLabel(modeId) : getLabel(GAME_MODES || [], modeId);
     const worldLabel = I18N ? I18N.worldSizeLabel(state.worldSize) : getLabel(WORLD_SIZES, state.worldSize);
     const diffLabel = I18N ? I18N.difficultyLabel(state.aiDifficulty) : getLabel(AI_DIFFICULTIES, state.aiDifficulty);
     const mapLabel = I18N ? I18N.mapTypeLabel(state.mapType) : getLabel(MAP_TYPES, state.mapType);
+    const modeChipCls = modeId === 'deathmatch' ? ' mode-deathmatch' : modeId === 'revolution' ? ' mode-revolution' : '';
+    const revSuffix = modeId === 'revolution' ? ` (1v${Math.max(1, state.playerCount - 1)})` : '';
 
     elHeaderSummary.innerHTML = `
-      <span class="summary-chip${modeId === 'deathmatch' ? ' mode-deathmatch' : ''}">${escapeHtml(t('chip_gamemode'))} <strong>${escapeHtml(modeLabel)}</strong></span>
+      <span class="summary-chip${modeChipCls}">${escapeHtml(t('chip_gamemode'))} <strong>${escapeHtml(modeLabel)}${revSuffix}</strong></span>
       <span class="summary-chip">${escapeHtml(t('chip_players'))} <strong>${state.playerCount}</strong></span>
       <span class="summary-chip">${escapeHtml(t('chip_world'))} <strong>${escapeHtml(worldLabel)}</strong></span>
       <span class="summary-chip">${escapeHtml(t('chip_ai'))} <strong>${escapeHtml(diffLabel)}</strong></span>
       <span class="summary-chip">${escapeHtml(t('chip_map'))} <strong>${escapeHtml(mapLabel)}</strong></span>
-      ${state.teamMode ? `<span class="summary-chip">${escapeHtml(t('chip_mode'))} <strong>${escapeHtml(t('chip_teams'))}</strong></span>` : ''}
+      ${state.teamMode && modeId !== 'revolution' ? `<span class="summary-chip">${escapeHtml(t('chip_mode'))} <strong>${escapeHtml(t('chip_teams'))}</strong></span>` : ''}
     `;
   }
 
   function renderGameModeButton(modeId) {
-    const id = modeId === 'deathmatch' ? 'deathmatch' : 'classic';
+    const id = normalizeGameMode(modeId);
     const isDm = id === 'deathmatch';
-    const label = I18N && I18N.gameModeLabel ? I18N.gameModeLabel(id) : (isDm ? 'Deathmatch' : 'Classic');
-    const desc = I18N && I18N.gameModeDesc ? I18N.gameModeDesc(id) : (isDm ? '10 Huts · 10 Villagers · 1000W · 2000I · 1000F · 500G' : '1 Base · 2 Villagers · 50 Food');
+    const isRev = id === 'revolution';
+    const label = I18N && I18N.gameModeLabel ? I18N.gameModeLabel(id) : (isDm ? 'Deathmatch' : isRev ? 'Revolution' : 'Classic');
+    const desc = I18N && I18N.gameModeDesc ? I18N.gameModeDesc(id) : '';
     if (btnSelectGameMode) {
       btnSelectGameMode.classList.toggle('is-deathmatch', isDm);
+      btnSelectGameMode.classList.toggle('is-revolution', isRev);
     }
-    if (elGameModeBtnIcon) elGameModeBtnIcon.textContent = isDm ? '⚔️' : '🏰';
+    if (elGameModeBtnIcon) elGameModeBtnIcon.textContent = getGameModeIcon(id);
     if (elGameModeBtnName) elGameModeBtnName.textContent = label;
     if (elGameModeBtnDesc) elGameModeBtnDesc.textContent = desc;
   }
@@ -157,8 +169,8 @@
     const isLobby = gameModeModalContext === 'lobby' && currentLobbyState && !elLobbyScreen.classList.contains('hidden');
     const canEdit = !isLobby || (NET && NET.isHost());
     const activeMode = isLobby
-      ? (currentLobbyState.gameMode === 'deathmatch' ? 'deathmatch' : 'classic')
-      : (store.getState().gameMode === 'deathmatch' ? 'deathmatch' : 'classic');
+      ? normalizeGameMode(currentLobbyState.gameMode)
+      : normalizeGameMode(store.getState().gameMode);
 
     if (elGameModeModalHint) {
       elGameModeModalHint.textContent = canEdit ? t('codex_footer_hint') : t('host_controls');
@@ -167,20 +179,22 @@
     const modes = GAME_MODES || [
       { id: 'classic', label: 'Classic', desc: '1 Base · 2 Villagers · 50 Food' },
       { id: 'deathmatch', label: 'Deathmatch', desc: '10 Huts · 10 Villagers · 1000W · 2000I · 1000F · 500G' },
+      { id: 'revolution', label: 'Revolution', desc: '1 vs All · Boss: 300 Pop · ½ Build Time · N× Res · +20 Troop HP' },
     ];
 
     elGameModeCardsGrid.innerHTML = '';
     modes.forEach((mode) => {
       const isDm = mode.id === 'deathmatch';
+      const isRev = mode.id === 'revolution';
       const isActive = activeMode === mode.id;
       const label = I18N && I18N.gameModeLabel ? I18N.gameModeLabel(mode.id) : mode.label;
-      const tag = I18N && I18N.gameModeTag ? I18N.gameModeTag(mode.id) : (isDm ? 'Instant War' : 'Standard Start');
+      const tag = I18N && I18N.gameModeTag ? I18N.gameModeTag(mode.id) : (isDm ? 'Instant War' : isRev ? '1 vs All Boss' : 'Standard Start');
       const summary = I18N && I18N.gameModeSummary ? I18N.gameModeSummary(mode.id) : mode.desc;
       const specs = I18N && I18N.gameModeSpecs ? I18N.gameModeSpecs(mode.id) : [];
 
       const card = document.createElement('button');
       card.type = 'button';
-      card.className = `gamemode-card${isDm ? ' is-deathmatch' : ''}${isActive ? ' active' : ''}`;
+      card.className = `gamemode-card${isDm ? ' is-deathmatch' : ''}${isRev ? ' is-revolution' : ''}${isActive ? ' active' : ''}`;
       card.dataset.mode = mode.id;
       card.setAttribute('role', 'radio');
       card.setAttribute('aria-checked', String(isActive));
@@ -188,7 +202,7 @@
       card.innerHTML = `
         <div class="gamemode-card-head">
           <div class="gamemode-card-title-wrap">
-            <span class="gamemode-card-icon" aria-hidden="true">${isDm ? '⚔️' : '🏰'}</span>
+            <span class="gamemode-card-icon" aria-hidden="true">${getGameModeIcon(mode.id)}</span>
             <div>
               <div class="gamemode-card-title">${escapeHtml(label)}</div>
               <div class="gamemode-card-tag">${escapeHtml(tag)}</div>
@@ -227,12 +241,14 @@
   }
 
   function renderPlayerCount(state) {
+    const isRev = state.gameMode === 'revolution';
     elCountSelector.innerHTML = '';
     for (let n = MIN_PLAYERS; n <= MAX_PLAYERS; n++) {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = `count-btn${state.playerCount === n ? ' active' : ''}`;
       btn.textContent = String(n);
+      btn.disabled = isRev && n < 2;
       btn.setAttribute('role', 'radio');
       btn.setAttribute('aria-checked', String(state.playerCount === n));
       btn.setAttribute('aria-label', `${n} ${n === 1 ? 'player' : 'players'}`);
@@ -318,6 +334,16 @@
       store.setPlayerTeam(slot, Number(e.target.value));
     });
 
+    // Revolution Role Toggle (shown when Game Mode is Revolution — designates the 1-vs-All Boss)
+    const revRoleBtn = document.createElement('button');
+    revRoleBtn.type = 'button';
+    revRoleBtn.className = 'rev-role-btn hidden';
+    revRoleBtn.dataset.slot = String(slot);
+    revRoleBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      store.setRevolutionBossSlot(slot);
+    });
+
     // Society Dropdown
     const select = document.createElement('select');
     select.className = 'society-select';
@@ -343,12 +369,18 @@
       store.setPlayerSociety(slot, e.target.value);
     });
 
-    row.append(slotNum, colorBtn, nameInput, roleBadge, teamSelect, select);
+    row.append(slotNum, colorBtn, nameInput, roleBadge, teamSelect, revRoleBtn, select);
     return row;
   }
 
   function renderPlayerRoster(state) {
-    if (chkTeamMode) chkTeamMode.checked = Boolean(state.teamMode);
+    const isRev = state.gameMode === 'revolution';
+    const bossSlot = Math.max(1, Math.min(state.playerCount, state.revolutionBossSlot || 1));
+    const enemiesCount = Math.max(1, state.playerCount - 1);
+    if (chkTeamMode) {
+      chkTeamMode.checked = isRev ? true : Boolean(state.teamMode);
+      chkTeamMode.disabled = isRev;
+    }
     const activePlayers = state.players.slice(0, state.playerCount);
 
     // Add missing rows up to playerCount
@@ -367,9 +399,11 @@
       const row = elPlayerRoster.children[idx];
       const colorObj = PLAYER_COLORS.find((c) => c.id === player.colorId) || PLAYER_COLORS[0];
       const isSelected = state.selectedSlot === player.slot;
+      const isBoss = isRev && player.slot === bossSlot;
 
       row.classList.toggle('selected', isSelected);
-      row.classList.toggle('has-teams', Boolean(state.teamMode));
+      row.classList.toggle('has-teams', Boolean(state.teamMode) || isRev);
+      row.classList.toggle('rev-boss-row', isBoss);
 
       const colorBtn = row.querySelector('.color-swatch-btn');
       const colorLabel = I18N ? I18N.colorName(colorObj.id) : colorObj.name;
@@ -389,7 +423,7 @@
 
       const teamSelect = row.querySelector('.team-select');
       if (teamSelect) {
-        teamSelect.classList.toggle('hidden', !state.teamMode);
+        teamSelect.classList.toggle('hidden', isRev || !state.teamMode);
         Array.from(teamSelect.options).forEach((opt) => {
           opt.textContent = t('team_n', { n: opt.value });
         });
@@ -397,6 +431,16 @@
         if (teamSelect.value !== tVal) {
           teamSelect.value = tVal;
         }
+      }
+
+      const revRoleBtn = row.querySelector('.rev-role-btn');
+      if (revRoleBtn) {
+        revRoleBtn.classList.toggle('hidden', !isRev);
+        revRoleBtn.classList.toggle('is-boss', isBoss);
+        revRoleBtn.textContent = isBoss ? `👑 ${t('rev_boss_pill')}` : `⚔️ ${t('rev_rebel_pill')}`;
+        revRoleBtn.title = isBoss
+          ? t('rev_boss_tip', { n: enemiesCount })
+          : t('rev_rebel_tip');
       }
 
       const select = row.querySelector('.society-select');
@@ -519,10 +563,18 @@
     const diffLabel = I18N.difficultyLabel(state.aiDifficulty);
     const aiCount = state.playerCount - 1;
     const aiText = aiCount === 0 ? t('solo_exploration') : t('ai_count_label', { n: aiCount, diff: diffLabel });
-    const gameModeBadge = state.gameMode === 'deathmatch'
-      ? ` · <strong>${escapeHtml(I18N && I18N.gameModeLabel ? I18N.gameModeLabel('deathmatch') : 'Deathmatch')}</strong>`
-      : '';
-    const modeNote = `${gameModeBadge}${state.teamMode ? t('mode_team_suffix') : ''}`;
+    const modeId = normalizeGameMode(state.gameMode);
+    let gameModeBadge = '';
+    if (modeId === 'deathmatch') {
+      gameModeBadge = ` · <strong>${escapeHtml(I18N && I18N.gameModeLabel ? I18N.gameModeLabel('deathmatch') : 'Deathmatch')}</strong>`;
+    } else if (modeId === 'revolution') {
+      const bossSlot = Math.max(1, Math.min(state.playerCount, state.revolutionBossSlot || 1));
+      const bossP = state.players.find((x) => x.slot === bossSlot) || p1;
+      const bossNm = escapeHtml((bossP.name || '').trim() || t('player_n', { n: bossSlot }));
+      const foes = Math.max(1, state.playerCount - 1);
+      gameModeBadge = ` · <strong>👑 ${escapeHtml(I18N && I18N.gameModeLabel ? I18N.gameModeLabel('revolution') : 'Revolution')} (1v${foes} · ${bossNm})</strong>`;
+    }
+    const modeNote = `${gameModeBadge}${state.teamMode && modeId !== 'revolution' ? t('mode_team_suffix') : ''}`;
 
     elLaunchMeta.innerHTML = t('launch_summary', {
       name: p1Name,
@@ -1026,6 +1078,12 @@
   }
 
   function buildMultiplayerMatchConfig(lobby) {
+    const modeId = normalizeGameMode(lobby.gameMode);
+    const isRev = modeId === 'revolution';
+    const revBossSlot = isRev
+      ? Math.max(1, Math.min(lobby.players.length, Number(lobby.revolutionBossSlot) || 1))
+      : null;
+    const effectiveTeamMode = isRev ? true : Boolean(lobby.teamMode);
     const resolvedPlayers = lobby.players.map((p) => {
       let socId = p.societyId;
       if (socId === 'random') {
@@ -1038,7 +1096,7 @@
         slot: p.slot,
         name: p.isHuman ? rawName || `Player ${p.slot}` : rawName || society.name,
         control: p.isHuman ? 'human' : 'ai',
-        team: lobby.teamMode ? (p.team || 1) : null,
+        team: isRev ? (p.slot === revBossSlot ? 1 : 2) : effectiveTeamMode ? p.team || 1 : null,
         society: {
           id: society.id,
           name: society.name,
@@ -1056,10 +1114,11 @@
     return {
       playerCount: resolvedPlayers.length,
       worldSize: lobby.worldSize,
-      gameMode: lobby.gameMode === 'deathmatch' ? 'deathmatch' : 'classic',
+      gameMode: modeId,
+      revolutionBossSlot: revBossSlot,
       aiDifficulty: lobby.aiDifficulty,
       mapType: lobby.mapType,
-      teamMode: Boolean(lobby.teamMode),
+      teamMode: effectiveTeamMode,
       players: resolvedPlayers,
     };
   }
@@ -1124,6 +1183,17 @@
       NET.updatePlayer(slot, { team: Number(e.target.value) });
     });
 
+    const revRoleBtn = document.createElement('button');
+    revRoleBtn.type = 'button';
+    revRoleBtn.className = 'rev-role-btn hidden';
+    revRoleBtn.dataset.slot = String(slot);
+    revRoleBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (NET && NET.isHost()) {
+        NET.updateSettings({ revolutionBossSlot: slot });
+      }
+    });
+
     const select = document.createElement('select');
     select.className = 'society-select';
     select.setAttribute('aria-label', `Clan or society for lobby slot ${slot}`);
@@ -1154,7 +1224,7 @@
       }
     });
 
-    row.append(slotNum, colorBtn, nameInput, roleBadge, teamSelect, select);
+    row.append(slotNum, colorBtn, nameInput, roleBadge, teamSelect, revRoleBtn, select);
     return row;
   }
 
@@ -1163,6 +1233,10 @@
     currentLobbyState = lobby;
     const mySlot = NET.getMySlot();
     const isHost = lobby.hostSlot === mySlot;
+    const lobbyModeId = normalizeGameMode(lobby.gameMode);
+    const lobbyIsRev = lobbyModeId === 'revolution';
+    const lobbyBossSlot = Math.max(1, Math.min((lobby.players || []).length || 1, Number(lobby.revolutionBossSlot) || 1));
+    const lobbyFoes = Math.max(1, ((lobby.players || []).length || 2) - 1);
 
     // Ensure lobbySelectedSlot is valid and editable by this user
     const targetObj = lobby.players.find((p) => p.slot === lobbySelectedSlot);
@@ -1174,8 +1248,8 @@
     elLobbySubtitle.textContent = isHost ? t('lobby_subtitle_host') : t('lobby_subtitle_guest');
     elLobbyPlayerBadge.textContent = t('humans_badge', { cur: lobby.humanCount, max: lobby.maxPlayers });
     if (chkLobbyTeamMode) {
-      chkLobbyTeamMode.checked = Boolean(lobby.teamMode);
-      chkLobbyTeamMode.disabled = !isHost;
+      chkLobbyTeamMode.checked = lobbyIsRev ? true : Boolean(lobby.teamMode);
+      chkLobbyTeamMode.disabled = !isHost || lobbyIsRev;
     }
     if (elLobbyTeamModeWrap) {
       elLobbyTeamModeWrap.style.opacity = isHost ? '1' : '0.75';
@@ -1205,10 +1279,12 @@
 
       const canEdit = p.slot === mySlot || (isHost && !p.isHuman);
       const colorObj = PLAYER_COLORS.find((c) => c.id === p.colorId) || PLAYER_COLORS[0];
+      const isBoss = lobbyIsRev && p.slot === lobbyBossSlot;
 
       row.classList.toggle('selected', p.slot === lobbySelectedSlot);
       row.classList.toggle('readonly-row', !canEdit);
-      row.classList.toggle('has-teams', Boolean(lobby.teamMode));
+      row.classList.toggle('has-teams', Boolean(lobby.teamMode) || lobbyIsRev);
+      row.classList.toggle('rev-boss-row', isBoss);
 
       const colorBtn = row.querySelector('.color-swatch-btn');
       const cName = I18N ? I18N.colorName(colorObj.id) : colorObj.name;
@@ -1246,7 +1322,7 @@
 
       const teamSelect = row.querySelector('.team-select');
       if (teamSelect) {
-        teamSelect.classList.toggle('hidden', !lobby.teamMode);
+        teamSelect.classList.toggle('hidden', lobbyIsRev || !lobby.teamMode);
         teamSelect.disabled = !canEdit;
         Array.from(teamSelect.options).forEach((opt) => {
           opt.textContent = t('team_n', { n: opt.value });
@@ -1255,6 +1331,19 @@
         if (teamSelect.value !== tVal) {
           teamSelect.value = tVal;
         }
+      }
+
+      const revRoleBtn = row.querySelector('.rev-role-btn');
+      if (revRoleBtn) {
+        revRoleBtn.classList.toggle('hidden', !lobbyIsRev);
+        revRoleBtn.classList.toggle('is-boss', isBoss);
+        revRoleBtn.disabled = !isHost;
+        revRoleBtn.textContent = isBoss ? `👑 ${t('rev_boss_pill')}` : `⚔️ ${t('rev_rebel_pill')}`;
+        revRoleBtn.title = isBoss
+          ? t('rev_boss_tip', { n: lobbyFoes })
+          : isHost
+          ? t('rev_rebel_tip')
+          : t('host_controls');
       }
 
       const select = row.querySelector('.society-select');
@@ -1318,14 +1407,14 @@
     }
 
     // Game Mode button in Lobby
-    const lobbyModeId = lobby.gameMode === 'deathmatch' ? 'deathmatch' : 'classic';
     const lobbyIsDm = lobbyModeId === 'deathmatch';
     if (btnLobbySelectGameMode) {
       btnLobbySelectGameMode.classList.toggle('is-deathmatch', lobbyIsDm);
+      btnLobbySelectGameMode.classList.toggle('is-revolution', lobbyIsRev);
     }
-    if (elLobbyGameModeBtnIcon) elLobbyGameModeBtnIcon.textContent = lobbyIsDm ? '⚔️' : '🏰';
+    if (elLobbyGameModeBtnIcon) elLobbyGameModeBtnIcon.textContent = getGameModeIcon(lobbyModeId);
     if (elLobbyGameModeBtnName) {
-      elLobbyGameModeBtnName.textContent = I18N && I18N.gameModeLabel ? I18N.gameModeLabel(lobbyModeId) : (lobbyIsDm ? 'Deathmatch' : 'Classic');
+      elLobbyGameModeBtnName.textContent = I18N && I18N.gameModeLabel ? I18N.gameModeLabel(lobbyModeId) : lobbyModeId;
     }
     if (elLobbyGameModeBtnDesc) {
       elLobbyGameModeBtnDesc.textContent = I18N && I18N.gameModeDesc ? I18N.gameModeDesc(lobbyModeId) : '';
@@ -1409,10 +1498,13 @@
     const mapLabel = I18N.mapTypeLabel(lobby.mapType);
     const sizeLabel = I18N.worldSizeLabel(lobby.worldSize);
     const diffLabel = I18N.difficultyLabel(lobby.aiDifficulty);
-    const gmBadgeText = lobbyModeId === 'deathmatch'
-      ? ` · <strong>${escapeHtml(I18N && I18N.gameModeLabel ? I18N.gameModeLabel('deathmatch') : 'Deathmatch')}</strong>`
-      : '';
-    const teamBadgeText = `${gmBadgeText}${lobby.teamMode ? t('mode_team_suffix') : ''}`;
+    const gmBadgeText =
+      lobbyModeId === 'deathmatch'
+        ? ` · <strong>${escapeHtml(I18N && I18N.gameModeLabel ? I18N.gameModeLabel('deathmatch') : 'Deathmatch')}</strong>`
+        : lobbyIsRev
+        ? ` · <strong>👑 ${escapeHtml(I18N && I18N.gameModeLabel ? I18N.gameModeLabel('revolution') : 'Revolution')} (1v${lobbyFoes})</strong>`
+        : '';
+    const teamBadgeText = `${gmBadgeText}${lobby.teamMode && !lobbyIsRev ? t('mode_team_suffix') : ''}`;
     const humansText =
       lobby.humanCount === 1
         ? t('lobby_summary_humans', { n: lobby.humanCount })
@@ -1470,7 +1562,8 @@
       const res = await NET.createLobby((p1?.name || '').trim() || 'Player 1', {
         playerCount: Math.max(2, st.playerCount),
         worldSize: st.worldSize,
-        gameMode: st.gameMode === 'deathmatch' ? 'deathmatch' : 'classic',
+        gameMode: normalizeGameMode(st.gameMode),
+        revolutionBossSlot: st.revolutionBossSlot || 1,
         mapType: st.mapType,
         aiDifficulty: st.aiDifficulty,
         fillAi: true,

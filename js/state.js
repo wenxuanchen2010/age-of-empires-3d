@@ -42,6 +42,7 @@ window.AOE_STATE = (function () {
       playerCount: 4,
       worldSize: 'medium',
       gameMode: 'classic',
+      revolutionBossSlot: 1,
       aiDifficulty: 'medium',
       mapType: 'hills',
       teamMode: false,
@@ -67,10 +68,14 @@ window.AOE_STATE = (function () {
   }
 
   function setPlayerCount(count) {
-    const clamped = Math.max(MIN_PLAYERS, Math.min(MAX_PLAYERS, Number(count) || 2));
+    const minP = state.gameMode === 'revolution' ? Math.max(2, MIN_PLAYERS) : MIN_PLAYERS;
+    const clamped = Math.max(minP, Math.min(MAX_PLAYERS, Number(count) || 2));
     state.playerCount = clamped;
     if (state.selectedSlot > clamped) {
       state.selectedSlot = 1;
+    }
+    if ((state.revolutionBossSlot || 1) > clamped) {
+      state.revolutionBossSlot = 1;
     }
     notify();
   }
@@ -81,7 +86,19 @@ window.AOE_STATE = (function () {
   }
 
   function setGameMode(modeId) {
-    state.gameMode = modeId === 'deathmatch' ? 'deathmatch' : 'classic';
+    state.gameMode = modeId === 'deathmatch' ? 'deathmatch' : modeId === 'revolution' ? 'revolution' : 'classic';
+    if (state.gameMode === 'revolution') {
+      if (state.playerCount < 2) state.playerCount = 2;
+      if (!state.revolutionBossSlot || state.revolutionBossSlot > state.playerCount) {
+        state.revolutionBossSlot = 1;
+      }
+    }
+    notify();
+  }
+
+  function setRevolutionBossSlot(slot) {
+    const clamped = Math.max(1, Math.min(state.playerCount, Number(slot) || 1));
+    state.revolutionBossSlot = clamped;
     notify();
   }
 
@@ -186,6 +203,12 @@ window.AOE_STATE = (function () {
    * and returns a clean payload ready for the future 2D game engine.
    */
   function getMatchConfig() {
+    const mode = state.gameMode || 'classic';
+    const isRev = mode === 'revolution';
+    const revBossSlot = isRev
+      ? Math.max(1, Math.min(state.playerCount, state.revolutionBossSlot || 1))
+      : null;
+    const effectiveTeamMode = isRev ? true : Boolean(state.teamMode);
     const activePlayers = state.players.slice(0, state.playerCount).map((p) => {
       let resolvedSocietyId = p.societyId;
       if (resolvedSocietyId === 'random') {
@@ -203,7 +226,7 @@ window.AOE_STATE = (function () {
         slot: p.slot,
         name: resolvedName,
         control: p.isHuman ? 'human' : 'ai',
-        team: state.teamMode ? p.team || 1 : null,
+        team: isRev ? (p.slot === revBossSlot ? 1 : 2) : effectiveTeamMode ? p.team || 1 : null,
         society: {
           id: society.id,
           name: getSocietyDisplayName(society.id),
@@ -221,10 +244,11 @@ window.AOE_STATE = (function () {
     return {
       playerCount: state.playerCount,
       worldSize: state.worldSize,
-      gameMode: state.gameMode || 'classic',
+      gameMode: mode,
+      revolutionBossSlot: revBossSlot,
       aiDifficulty: state.aiDifficulty,
       mapType: state.mapType,
-      teamMode: Boolean(state.teamMode),
+      teamMode: effectiveTeamMode,
       players: activePlayers,
     };
   }
@@ -235,6 +259,7 @@ window.AOE_STATE = (function () {
     setPlayerCount,
     setWorldSize,
     setGameMode,
+    setRevolutionBossSlot,
     setAiDifficulty,
     setMapType,
     setTeamMode,

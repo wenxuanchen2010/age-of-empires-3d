@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented in this file.
 
+## [v3.6.0] - 2026-12-13
+### Added — Revolution Game Mode (1 vs All Boss)
+- **Revolution 1-vs-All Mode & Roster Boss Picker (`js/data.js`, `js/state.js`, `js/menu.js`, `js/multiplayer.js`, `server.py`, `css/styles.css`, `js/i18n.js`)**: Added **Revolution** to the Game Mode selection modal across Singleplayer and 10-Player Multiplayer (WebRTC P2P + WebSocket LAN). Click the **👑 Boss / ⚔️ Rebel** button on any player or AI row to designate the one-man Boss team (`Team 1`) while all other players & AI automatically ally as Rebels (`Team 2`).
+- **Boss Asymmetric Buffs (`js/gameSim.js`, `js/mapView.js`)**: The designated Revolution Boss starts with a **300 Population Cap**, builds all buildings in **half the time** (`5s` standard, `0.5s` walls, `2.5s` relocations), gains **N× resources** equal to the number of opposing players/AIs (`1v2 = 2×`, `1v3 = 3×`, `1v9 = 9×` across Wood, Berries, Farms, Iron Mines, and Gold Mountains), and grants **+20 extra HP** to every trained military troop (including Spartan Phalanx & Priest conversions).
+
 ## [v3.5.1] - 2026-12-13
 ### Fixed — Automatic Wall Detour Pathfinding (Villagers & Troops)
 - **8-Directional Bounded Grid A* Around Walls (`js/gameSim.js`)**: Added zero-GC preallocated grid A* pathfinding (`findWallDetourPath`) with O(1) wall-tile hash indexing (`_wallTileMap`), strict no-corner-cutting on diagonals, line-of-sight string-pulling smoothing (`hasClearWallLOS`), and automatic cache invalidation on wall placement/destruction (`_wallRevision`). Villagers, Miners, and all Military Troops now smoothly route around long 3D wall lines, L/U corners, and through 1-tile gate gaps instead of getting stuck, while enemy troops automatically breach completely sealed enemy walls.

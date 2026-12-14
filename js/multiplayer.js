@@ -1158,7 +1158,8 @@ window.AOE_NET = (function () {
       matchSeed: null,
       matchConfig: null,
       worldSize: ['small', 'medium', 'big'].includes(s.worldSize) ? s.worldSize : 'medium',
-      gameMode: s.gameMode === 'deathmatch' ? 'deathmatch' : 'classic',
+      gameMode: ['classic', 'deathmatch', 'revolution'].includes(s.gameMode) ? s.gameMode : 'classic',
+      revolutionBossSlot: Math.max(1, Math.min(Math.max(2, Math.min(MAX_PLAYERS, reqCount)), parseInt(s.revolutionBossSlot, 10) || 1)),
       mapType: ['hills', 'mountain', 'forest', 'rivers', 'swamps', 'plains'].includes(s.mapType)
         ? s.mapType
         : 'hills',
@@ -1276,6 +1277,7 @@ window.AOE_NET = (function () {
       maxPlayers: MAX_PLAYERS,
       worldSize: room.worldSize,
       gameMode: room.gameMode || 'classic',
+      revolutionBossSlot: Math.max(1, Math.min(room.playerCount, room.revolutionBossSlot || 1)),
       mapType: room.mapType,
       aiDifficulty: room.aiDifficulty,
       fillAi: room.fillAi,
@@ -1349,7 +1351,16 @@ window.AOE_NET = (function () {
       }
     }
     if (['small', 'medium', 'big'].includes(msg.worldSize)) room.worldSize = msg.worldSize;
-    if (['classic', 'deathmatch'].includes(msg.gameMode)) room.gameMode = msg.gameMode;
+    if (['classic', 'deathmatch', 'revolution'].includes(msg.gameMode)) room.gameMode = msg.gameMode;
+    if ('revolutionBossSlot' in msg) {
+      const reqBoss = parseInt(msg.revolutionBossSlot, 10);
+      if (!Number.isNaN(reqBoss)) {
+        room.revolutionBossSlot = Math.max(1, Math.min(room.playerCount, reqBoss));
+      }
+    }
+    if ((room.revolutionBossSlot || 1) > room.playerCount) {
+      room.revolutionBossSlot = 1;
+    }
     if (['hills', 'mountain', 'forest', 'rivers', 'swamps', 'plains'].includes(msg.mapType)) {
       room.mapType = msg.mapType;
     }

@@ -35,6 +35,8 @@ window.AOE_GAME_SIM = (function () {
   const MAX_POP_CAP = 150;
   const INDIA_MAX_POP_CAP = 170;
   const INDIA_HUT_POP_BONUS = 7;
+  const REVOLUTION_BOSS_POP_CAP = 300;
+  const REVOLUTION_BOSS_TROOP_HP_BONUS = 20;
   const EGYPT_UNDEAD_DURATION = 2.0;
   const PRIEST_CONVERSION_WINDOW = 30.0;
   const SPARTAN_PHALANX_THRESHOLD = 8;
@@ -170,9 +172,22 @@ window.AOE_GAME_SIM = (function () {
     let nextBuildingId = 1;
     let nextProjId = 1;
 
-    const teamMode = Boolean(config.teamMode);
-    const gameMode = config.gameMode === 'deathmatch' ? 'deathmatch' : 'classic';
+    const gameMode =
+      config.gameMode === 'deathmatch'
+        ? 'deathmatch'
+        : config.gameMode === 'revolution'
+        ? 'revolution'
+        : 'classic';
     const isDeathmatch = gameMode === 'deathmatch';
+    const isRevolution = gameMode === 'revolution';
+    const teamMode = isRevolution ? true : Boolean(config.teamMode);
+    let revolutionBossSlot = null;
+    if (isRevolution && config.players.length > 0) {
+      const reqBoss = Number(config.revolutionBossSlot);
+      const validBoss = config.players.some((p) => p.slot === reqBoss);
+      revolutionBossSlot = validBoss ? reqBoss : config.players[0].slot;
+    }
+    const revolutionEnemyCount = isRevolution ? Math.max(1, config.players.length - 1) : 1;
     const players = config.players.map((p) => {
       const st = createInitialPlayerStats();
       st.peakPop = isDeathmatch ? 10 : 2;
@@ -180,7 +195,7 @@ window.AOE_GAME_SIM = (function () {
         slot: p.slot,
         name: p.name,
         control: p.control,
-        team: teamMode ? (p.team || 1) : null,
+        team: isRevolution ? (p.slot === revolutionBossSlot ? 1 : 2) : teamMode ? p.team || 1 : null,
         color: p.color,
         society: p.society,
         eliminated: false,
@@ -350,6 +365,8 @@ window.AOE_GAME_SIM = (function () {
     const sim = {
       world,
       gameMode,
+      revolutionBossSlot,
+      revolutionEnemyCount,
       players,
       buildings,
       units,
@@ -570,7 +587,26 @@ window.AOE_GAME_SIM = (function () {
     return BUILDINGS.filter((b) => canPlayerBuildType(sim, slot, b.id));
   }
 
+  function isRevolutionBoss(sim, slot) {
+    return Boolean(sim && sim.gameMode === 'revolution' && sim.revolutionBossSlot === slot);
+  }
+
+  function getRevolutionResourceMultiplier(sim, slot) {
+    if (!isRevolutionBoss(sim, slot)) return 1;
+    return Math.max(1, sim.revolutionEnemyCount || 1);
+  }
+
+  function getRevolutionBuildTimeMultiplier(sim, slot) {
+    return isRevolutionBoss(sim, slot) ? 0.5 : 1.0;
+  }
+
+  function getRevolutionTroopHpBonus(sim, slot, unitType) {
+    if (!isRevolutionBoss(sim, slot) || isWorkerType(unitType)) return 0;
+    return REVOLUTION_BOSS_TROOP_HP_BONUS;
+  }
+
   function getPlayerMaxPopCap(sim, slot) {
+    if (isRevolutionBoss(sim, slot)) return REVOLUTION_BOSS_POP_CAP;
     return getPlayerSocietyId(sim, slot) === 'india' ? INDIA_MAX_POP_CAP : MAX_POP_CAP;
   }
 
@@ -715,6 +751,7 @@ window.AOE_GAME_SIM = (function () {
   }
 
   function getPlayerPopCap(sim, slot) {
+    if (isRevolutionBoss(sim, slot)) return REVOLUTION_BOSS_POP_CAP;
     let huts = 0;
     for (let i = 0; i < sim.buildings.length; i++) {
       const b = sim.buildings[i];
@@ -1148,7 +1185,8 @@ window.AOE_GAME_SIM = (function () {
     const startHp = noVillager
       ? Math.max(20, Math.round(def.maxHp * 0.2))
       : Math.max(20, Math.round(def.maxHp * 0.15));
-    const buildDur = def.buildDuration || (noVillager ? WALL_CONSTRUCTION_TIME : BUILDING_CONSTRUCTION_TIME);
+    const baseBuildDur = def.buildDuration || (noVillager ? WALL_CONSTRUCTION_TIME : BUILDING_CONSTRUCTION_TIME);
+    const buildDur = baseBuildDur * getRevolutionBuildTimeMultiplier(sim, slot);
     const building = {
       id: `b${sim.nextBuildingId++}`,
       type: def.id,
@@ -2971,9 +3009,9 @@ window.AOE_GAME_SIM = (function () {
       }
     }
 
-    const baseSpartanHp = UNIT_TYPES.spartan.maxHp;
     for (const u of sim.units) {
       if (u.hp <= 0 || u.type !== 'spartan') continue;
+      const baseSpartanHp = UNIT_TYPES.spartan.maxHp + getRevolutionTroopHpBonus(sim, u.ownerSlot, 'spartan');
       const qualifies =
         getPlayerSocietyId(sim, u.ownerSlot) === 'greece' &&
         (counts[u.ownerSlot] || 0) >= SPARTAN_PHALANX_THRESHOLD;
@@ -3012,6 +3050,10 @@ window.AOE_GAME_SIM = (function () {
     if (bestSlot === null) return false;
 
     u.ownerSlot = bestSlot;
+    const convDef = UNIT_TYPES[u.type];
+    if (convDef) {
+      u.maxHp = convDef.maxHp + getRevolutionTroopHpBonus(sim, bestSlot, u.type);
+    }
     u.hp = Math.max(1, Math.round(u.maxHp * 0.65));
     u.undead = false;
     u.undeadTimer = 0;
@@ -3702,7 +3744,7 @@ window.AOE_GAME_SIM = (function () {
         b.hp = Math.max(20, Math.round(savedHp * 0.25));
         b.underConstruction = true;
         b.buildProgress = 0;
-        b.buildDuration = BUILDING_RELOCATE_TIME;
+        b.buildDuration = BUILDING_RELOCATE_TIME * getRevolutionBuildTimeMultiplier(sim, b.ownerSlot);
         b.wasRelocated = true;
         b.relocateTarget = null;
         v.state = 'moving_to_build';
@@ -3754,14 +3796,15 @@ window.AOE_GAME_SIM = (function () {
         const gtx = v.targetTile.tx;
         const gty = v.targetTile.ty;
         const idx = gty * world.width + gtx;
+        const resMult = getRevolutionResourceMultiplier(sim, v.ownerSlot);
         if (v.assignedTask === 'chop') {
           world.trees[idx] = 0;
           if (world.terrain[idx] === TERRAIN.FOREST) world.terrain[idx] = TERRAIN.LAND;
-          v.carrying = { type: 'wood', amount: YIELD_PER_HARVEST };
+          v.carrying = { type: 'wood', amount: YIELD_PER_HARVEST * resMult };
           pushVisualEvent(sim, { kind: 'chips', x: gtx + 0.5, y: gty + 0.5, color: '#b47c48' });
         } else {
           world.bushes[idx] = 0;
-          v.carrying = { type: 'food', amount: YIELD_PER_HARVEST };
+          v.carrying = { type: 'food', amount: YIELD_PER_HARVEST * resMult };
           pushVisualEvent(sim, { kind: 'chips', x: gtx + 0.5, y: gty + 0.5, color: '#e53e3e' });
         }
         markFloraTileDirty(sim, gtx, gty);
@@ -3856,8 +3899,9 @@ window.AOE_GAME_SIM = (function () {
       v.workTimer += dt;
       if (v.workTimer >= FARM_CYCLE_SECONDS) {
         v.workTimer -= FARM_CYCLE_SECONDS;
-        const foodYield =
+        const baseFood =
           getPlayerSocietyId(sim, v.ownerSlot) === 'china' ? FARM_FOOD_YIELD * 2 : FARM_FOOD_YIELD;
+        const foodYield = baseFood * getRevolutionResourceMultiplier(sim, v.ownerSlot);
         player.resources.food += foodYield;
         recordStat(sim, v.ownerSlot, 'foodGathered', foodYield);
         sim.floatingTexts.push({
@@ -3880,8 +3924,9 @@ window.AOE_GAME_SIM = (function () {
       v.workTimer += dt;
       if (v.workTimer >= MINE_CYCLE_SECONDS) {
         v.workTimer -= MINE_CYCLE_SECONDS;
-        const ironYield =
+        const baseIron =
           getPlayerSocietyId(sim, v.ownerSlot) === 'china' ? MINE_IRON_YIELD * 2 : MINE_IRON_YIELD;
+        const ironYield = baseIron * getRevolutionResourceMultiplier(sim, v.ownerSlot);
         player.resources.iron += ironYield;
         recordStat(sim, v.ownerSlot, 'ironGathered', ironYield);
         hudDirty = true;
@@ -3903,11 +3948,12 @@ window.AOE_GAME_SIM = (function () {
         const soc = getPlayerSocietyId(sim, v.ownerSlot);
 
         // Transform villager into trained troop or Miner!
+        const revHpBonus = getRevolutionTroopHpBonus(sim, v.ownerSlot, newType);
         v.type = newType;
         v.isMountedArcher = newType === 'archer' && soc === 'mongolia';
         v.label = v.isMountedArcher ? 'Mounted Archer' : def.name;
-        v.hp = def.maxHp;
-        v.maxHp = def.maxHp;
+        v.hp = def.maxHp + revHpBonus;
+        v.maxHp = def.maxHp + revHpBonus;
         v.popCost = def.popCost;
         v.assignedTask = null;
         v.targetBuildingId = null;
@@ -4007,7 +4053,7 @@ window.AOE_GAME_SIM = (function () {
         const extracted = Math.min(GOLD_PER_TRIP, gm.goldRemaining);
         gm.goldRemaining = Math.max(0, gm.goldRemaining - extracted);
         m.gatherTimer = 0;
-        m.carrying = { type: 'gold', amount: extracted };
+        m.carrying = { type: 'gold', amount: extracted * getRevolutionResourceMultiplier(sim, m.ownerSlot) };
         pushVisualEvent(sim, { kind: 'chips', x: gm.x, y: gm.y, color: '#fde047' });
         if (gm.goldRemaining <= 0) {
           clearGoldMineTiles(sim, gm);
@@ -4272,11 +4318,13 @@ window.AOE_GAME_SIM = (function () {
     }
     if (u.state === 'working_farm') {
       const pct = Math.round((u.workTimer / FARM_CYCLE_SECONDS) * 100);
-      const yieldAmt = isChina ? FARM_FOOD_YIELD * 2 : FARM_FOOD_YIELD;
+      const resMult = sim ? getRevolutionResourceMultiplier(sim, u.ownerSlot) : 1;
+      const yieldAmt = (isChina ? FARM_FOOD_YIELD * 2 : FARM_FOOD_YIELD) * resMult;
       return `${prefix}${tr('st_farming', { amt: yieldAmt, pct })}`;
     }
     if (u.state === 'working_mine') {
-      const rate = isChina ? 2 : 1;
+      const resMult = sim ? getRevolutionResourceMultiplier(sim, u.ownerSlot) : 1;
+      const rate = (isChina ? 2 : 1) * resMult;
       return `${prefix}${tr('st_mining', { rate })}`;
     }
     if (u.state === 'moving_to_build' || u.state === 'constructing') {
@@ -4854,6 +4902,10 @@ window.AOE_GAME_SIM = (function () {
     getPlayerSocietyId,
     canPlayerBuildType,
     getAvailableBuildingsForPlayer,
+    isRevolutionBoss,
+    getRevolutionResourceMultiplier,
+    getRevolutionBuildTimeMultiplier,
+    getRevolutionTroopHpBonus,
     getPlayerMaxPopCap,
     getUnitIronUpkeep,
     getUnitSpeed,
