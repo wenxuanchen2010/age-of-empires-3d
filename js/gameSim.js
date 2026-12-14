@@ -656,11 +656,29 @@ window.AOE_GAME_SIM = (function () {
       cell.push(u);
     }
 
+    if (!sim._wallTileMap) sim._wallTileMap = new Map();
+    else sim._wallTileMap.clear();
+    sim._astarBudget = 14;
+
+    let wallCount = 0;
+    let wallSum = 0;
+    let wallXor = 0;
+    const worldW = sim.world ? sim.world.width : 440;
+
     const buildings = sim.buildings;
     for (let i = 0; i < buildings.length; i++) {
       const b = buildings[i];
       sim._buildingMap.set(b.id, b);
       if (b.hp <= 0) continue;
+      if (b.type === 'wall') {
+        const wtx = Math.floor(b.x);
+        const wty = Math.floor(b.y);
+        const wIdx = wty * worldW + wtx;
+        sim._wallTileMap.set(wIdx, b);
+        wallCount++;
+        wallSum = (wallSum + wIdx) | 0;
+        wallXor = (wallXor ^ (wIdx * 2654435761)) | 0;
+      }
       const r = b.radius || 1;
       const minCx = Math.max(0, ((b.x - r) / SPATIAL_CELL) | 0);
       const maxCx = ((b.x + r) / SPATIAL_CELL) | 0;
@@ -677,6 +695,12 @@ window.AOE_GAME_SIM = (function () {
           cell.push(b);
         }
       }
+    }
+
+    const wallSig = `${wallCount}:${wallSum}:${wallXor}`;
+    if (sim._lastWallSig !== wallSig) {
+      sim._lastWallSig = wallSig;
+      sim._wallRevision = (sim._wallRevision || 0) + 1;
     }
   }
 
@@ -2271,24 +2295,25 @@ window.AOE_GAME_SIM = (function () {
     return world.terrain[gy * world.width + gx] === TERRAIN.MOUNTAIN;
   }
 
-  function findBlockingWallAt(sim, x, y, unitRadius = 0.24) {
+  const WALL_UNIT_RADIUS = 0.21;
+
+  function findBlockingWallAt(sim, x, y, unitRadius = WALL_UNIT_RADIUS) {
     if (!sim) return null;
-    if (sim._bldgGrid) {
-      const pad = 0.6 + unitRadius;
-      const minCx = Math.max(0, ((x - pad) / SPATIAL_CELL) | 0);
-      const maxCx = ((x + pad) / SPATIAL_CELL) | 0;
-      const minCy = Math.max(0, ((y - pad) / SPATIAL_CELL) | 0);
-      const maxCy = ((y + pad) / SPATIAL_CELL) | 0;
-      for (let cy = minCy; cy <= maxCy; cy++) {
-        for (let cx = minCx; cx <= maxCx; cx++) {
-          const cell = sim._bldgGrid.get((cy << 10) | cx);
-          if (!cell) continue;
-          for (let i = 0; i < cell.length; i++) {
-            const b = cell[i];
-            if (b.type !== 'wall' || b.hp <= 0) continue;
-            if (Math.abs(b.x - x) < b.radius + unitRadius && Math.abs(b.y - y) < b.radius + unitRadius) {
-              return b;
-            }
+    if (sim._wallTileMap) {
+      if (sim._wallTileMap.size === 0) return null;
+      const w = sim.world.width;
+      const h = sim.world.height;
+      const minX = Math.max(0, Math.floor(x - 0.5 - unitRadius));
+      const maxX = Math.min(w - 1, Math.floor(x + 0.5 + unitRadius));
+      const minY = Math.max(0, Math.floor(y - 0.5 - unitRadius));
+      const maxY = Math.min(h - 1, Math.floor(y + 0.5 + unitRadius));
+      for (let ty = minY; ty <= maxY; ty++) {
+        const row = ty * w;
+        for (let tx = minX; tx <= maxX; tx++) {
+          const b = sim._wallTileMap.get(row + tx);
+          if (!b || b.hp <= 0) continue;
+          if (Math.abs(b.x - x) < b.radius + unitRadius && Math.abs(b.y - y) < b.radius + unitRadius) {
+            return b;
           }
         }
       }
@@ -2304,33 +2329,411 @@ window.AOE_GAME_SIM = (function () {
     return null;
   }
 
+  function isTileBlockedForPath(sim, world, tx, ty) {
+    if (tx < 1 || ty < 1 || tx >= world.width - 1 || ty >= world.height - 1) return true;
+    const idx = ty * world.width + tx;
+    if (world.terrain[idx] === TERRAIN.MOUNTAIN) return true;
+    if (sim._wallTileMap && sim._wallTileMap.has(idx)) return true;
+    return false;
+  }
+
+  function hasClearWallLOS(sim, world, x0, y0, x1, y1, clearance = 0.25) {
+    const dx = x1 - x0;
+    const dy = y1 - y0;
+    const dist = Math.hypot(dx, dy);
+    if (dist < 0.05) return true;
+    const steps = Math.max(2, Math.ceil(dist / 0.32));
+    for (let i = 1; i <= steps; i++) {
+      const t = i / steps;
+      const sx = x0 + dx * t;
+      const sy = y0 + dy * t;
+      if (isImpassable(world, sx, sy)) return false;
+      if (findBlockingWallAt(sim, sx, sy, clearance)) return false;
+    }
+    return true;
+  }
+
+  const ASTAR_DIRS = [
+    [1, 0, 1.0],
+    [-1, 0, 1.0],
+    [0, 1, 1.0],
+    [0, -1, 1.0],
+    [1, 1, 1.4142],
+    [1, -1, 1.4142],
+    [-1, 1, 1.4142],
+    [-1, -1, 1.4142],
+  ];
+
+  function ensureAstarScratch(sim, world) {
+    const total = world.width * world.height;
+    if (!sim._astar || sim._astar.total !== total) {
+      sim._astar = {
+        total,
+        stamp: new Uint32Array(total),
+        closed: new Uint32Array(total),
+        gScore: new Float32Array(total),
+        cameFrom: new Int32Array(total),
+        heapNode: new Int32Array(4096),
+        heapF: new Float32Array(4096),
+        gen: 1,
+      };
+    }
+    sim._astar.gen = (sim._astar.gen + 1) >>> 0;
+    if (sim._astar.gen === 0) {
+      sim._astar.stamp.fill(0);
+      sim._astar.closed.fill(0);
+      sim._astar.gen = 1;
+    }
+    return sim._astar;
+  }
+
+  /**
+   * Bounded 8-directional Grid A* pathfinder around Walls & Mountains with strict
+   * no-corner-cutting and line-of-sight string pulling so villagers & troops never get stuck.
+   */
+  function findWallDetourPath(sim, world, u, destX, destY) {
+    const w = world.width;
+    const h = world.height;
+    const sx = Math.max(1, Math.min(w - 2, Math.floor(u.x)));
+    const sy = Math.max(1, Math.min(h - 2, Math.floor(u.y)));
+    let gx = Math.max(1, Math.min(w - 2, Math.floor(destX)));
+    let gy = Math.max(1, Math.min(h - 2, Math.floor(destY)));
+
+    // If destination tile itself is inside a wall or mountain, aim for the nearest open tile around it
+    let destWasBlocked = false;
+    let destEnemyWall = null;
+    if (isTileBlockedForPath(sim, world, gx, gy)) {
+      destWasBlocked = true;
+      if (sim._wallTileMap) {
+        const dw = sim._wallTileMap.get(gy * w + gx);
+        if (dw && dw.hp > 0 && arePlayersEnemies(sim, u.ownerSlot, dw.ownerSlot)) {
+          destEnemyWall = dw;
+        }
+      }
+      let bestGx = -1;
+      let bestGy = -1;
+      let bestD2 = Infinity;
+      for (let rad = 1; rad <= 3 && bestGx < 0; rad++) {
+        for (let oy = -rad; oy <= rad; oy++) {
+          for (let ox = -rad; ox <= rad; ox++) {
+            if (Math.abs(ox) !== rad && Math.abs(oy) !== rad) continue;
+            const nx = gx + ox;
+            const ny = gy + oy;
+            if (isTileBlockedForPath(sim, world, nx, ny)) continue;
+            const d2 = (nx + 0.5 - u.x) ** 2 + (ny + 0.5 - u.y) ** 2;
+            if (d2 < bestD2) {
+              bestD2 = d2;
+              bestGx = nx;
+              bestGy = ny;
+            }
+          }
+        }
+      }
+      if (bestGx < 0) return { reached: false, waypoints: [], closestEnemyWall: destEnemyWall };
+      gx = bestGx;
+      gy = bestGy;
+    }
+
+    const startIdx = sy * w + sx;
+    const goalIdx = gy * w + gx;
+    if (startIdx === goalIdx) {
+      return destWasBlocked
+        ? { reached: false, waypoints: [], closestEnemyWall: destEnemyWall }
+        : { reached: true, waypoints: [{ x: destX, y: destY }], closestEnemyWall: null };
+    }
+
+    const pad = 34;
+    const minX = Math.max(1, Math.min(sx, gx) - pad);
+    const maxX = Math.min(w - 2, Math.max(sx, gx) + pad);
+    const minY = Math.max(1, Math.min(sy, gy) - pad);
+    const maxY = Math.min(h - 2, Math.max(sy, gy) + pad);
+
+    const a = ensureAstarScratch(sim, world);
+    const gen = a.gen;
+    const stamp = a.stamp;
+    const closed = a.closed;
+    const gScore = a.gScore;
+    const cameFrom = a.cameFrom;
+    const heapNode = a.heapNode;
+    const heapF = a.heapF;
+    let heapSize = 0;
+
+    const heapPush = (node, f) => {
+      if (heapSize >= heapNode.length) return;
+      let i = heapSize++;
+      while (i > 0) {
+        const p = (i - 1) >> 1;
+        if (heapF[p] <= f) break;
+        heapNode[i] = heapNode[p];
+        heapF[i] = heapF[p];
+        i = p;
+      }
+      heapNode[i] = node;
+      heapF[i] = f;
+    };
+
+    const heapPop = () => {
+      const top = heapNode[0];
+      heapSize--;
+      if (heapSize > 0) {
+        const lastN = heapNode[heapSize];
+        const lastF = heapF[heapSize];
+        let i = 0;
+        const half = heapSize >> 1;
+        while (i < half) {
+          let c = (i << 1) + 1;
+          const r = c + 1;
+          if (r < heapSize && heapF[r] < heapF[c]) c = r;
+          if (lastF <= heapF[c]) break;
+          heapNode[i] = heapNode[c];
+          heapF[i] = heapF[c];
+          i = c;
+        }
+        heapNode[i] = lastN;
+        heapF[i] = lastF;
+      }
+      return top;
+    };
+
+    const octile = (x, y) => {
+      const adx = Math.abs(x - gx);
+      const ady = Math.abs(y - gy);
+      return adx > ady ? adx + 0.4142 * ady : ady + 0.4142 * adx;
+    };
+
+    stamp[startIdx] = gen;
+    gScore[startIdx] = 0;
+    cameFrom[startIdx] = -1;
+    const startH = octile(sx, sy);
+    heapPush(startIdx, startH);
+
+    let bestNode = startIdx;
+    let bestH = startH;
+    let reached = false;
+    let expanded = 0;
+    const MAX_EXPAND = 1400;
+    let closestEnemyWall = null;
+    let closestEnemyWallD2 = Infinity;
+
+    while (heapSize > 0 && expanded < MAX_EXPAND) {
+      const cur = heapPop();
+      if (closed[cur] === gen) continue;
+      closed[cur] = gen;
+      expanded++;
+
+      if (cur === goalIdx) {
+        reached = true;
+        bestNode = cur;
+        break;
+      }
+
+      const cx = cur % w;
+      const cy = (cur / w) | 0;
+      const cg = gScore[cur];
+
+      for (let d = 0; d < 8; d++) {
+        const dir = ASTAR_DIRS[d];
+        const nx = cx + dir[0];
+        const ny = cy + dir[1];
+        if (nx < minX || nx > maxX || ny < minY || ny > maxY) continue;
+        const nIdx = ny * w + nx;
+        if (closed[nIdx] === gen) continue;
+
+        if (isTileBlockedForPath(sim, world, nx, ny)) {
+          if (sim._wallTileMap) {
+            const wb = sim._wallTileMap.get(nIdx);
+            if (wb && wb.hp > 0 && arePlayersEnemies(sim, u.ownerSlot, wb.ownerSlot)) {
+              const wd2 = (wb.x - destX) ** 2 + (wb.y - destY) ** 2;
+              if (wd2 < closestEnemyWallD2) {
+                closestEnemyWallD2 = wd2;
+                closestEnemyWall = wb;
+              }
+            }
+          }
+          continue;
+        }
+
+        // Strict no-corner-cutting on diagonal steps so units never clip wall corners
+        if (dir[0] !== 0 && dir[1] !== 0) {
+          if (isTileBlockedForPath(sim, world, cx + dir[0], cy) || isTileBlockedForPath(sim, world, cx, cy + dir[1])) {
+            continue;
+          }
+        }
+
+        const ng = cg + dir[2];
+        if (stamp[nIdx] !== gen || ng < gScore[nIdx]) {
+          stamp[nIdx] = gen;
+          gScore[nIdx] = ng;
+          cameFrom[nIdx] = cur;
+          const nh = octile(nx, ny);
+          if (nh < bestH) {
+            bestH = nh;
+            bestNode = nIdx;
+          }
+          heapPush(nIdx, ng + nh * 1.04);
+        }
+      }
+    }
+
+    const endNode = reached ? goalIdx : bestNode;
+    if (endNode === startIdx) {
+      return { reached, waypoints: [], closestEnemyWall };
+    }
+
+    // Reconstruct raw tile-center path
+    const raw = [];
+    let curr = endNode;
+    let guard = 0;
+    while (curr !== -1 && curr !== startIdx && guard++ < 512) {
+      const tx = curr % w;
+      const ty = (curr / w) | 0;
+      raw.push({ x: tx + 0.5, y: ty + 0.5 });
+      curr = cameFrom[curr];
+    }
+    raw.reverse();
+
+    // Replace final center with exact destination if reachable and clear
+    if (reached && raw.length > 0 && !findBlockingWallAt(sim, destX, destY, WALL_UNIT_RADIUS)) {
+      raw[raw.length - 1] = { x: destX, y: destY };
+    }
+
+    // Line-of-sight string pulling: skip redundant intermediate tiles for smooth natural movement
+    const smooth = [];
+    let anchorX = u.x;
+    let anchorY = u.y;
+    let idx = 0;
+    while (idx < raw.length) {
+      let farthest = idx;
+      const limit = Math.min(raw.length - 1, idx + 12);
+      for (let j = limit; j > idx; j--) {
+        if (hasClearWallLOS(sim, world, anchorX, anchorY, raw[j].x, raw[j].y, 0.28)) {
+          farthest = j;
+          break;
+        }
+      }
+      smooth.push(raw[farthest]);
+      anchorX = raw[farthest].x;
+      anchorY = raw[farthest].y;
+      idx = farthest + 1;
+    }
+
+    return { reached, waypoints: smooth, closestEnemyWall };
+  }
+
   function moveUnitToward(sim, world, u, destX, destY, dt) {
     const dx = destX - u.x;
     const dy = destY - u.y;
     const dist = Math.hypot(dx, dy);
-    if (dist < 0.001) return true;
+    if (dist < 0.001) {
+      u._wallPath = null;
+      u._wallPathSealed = false;
+      return true;
+    }
+
+    const hasWalls = Boolean(sim._wallTileMap && sim._wallTileMap.size > 0);
+    let targetX = destX;
+    let targetY = destY;
+
+    if (hasWalls) {
+      // Invalidate cached detour if walls changed or destination moved meaningfully
+      if (
+        u._wallPath &&
+        (u._wallPathRev !== sim._wallRevision ||
+          Math.hypot(destX - u._wallPathDestX, destY - u._wallPathDestY) > 1.5)
+      ) {
+        u._wallPath = null;
+        u._wallPathSealed = false;
+      }
+
+      // Advance completed waypoints along the cached wall detour
+      if (u._wallPath && u._wallPath.length > 0) {
+        while (
+          u._wallPath.length > 0 &&
+          Math.hypot(u._wallPath[0].x - u.x, u._wallPath[0].y - u.y) <= 0.36
+        ) {
+          u._wallPath.shift();
+        }
+        // If final destination is now in direct unobstructed line-of-sight, drop remaining detour
+        if (u._wallPath.length > 0 && !u._wallPathSealed && dist <= 12 && hasClearWallLOS(sim, world, u.x, u.y, destX, destY, 0.26)) {
+          u._wallPath = null;
+        }
+      }
+
+      // If no active detour, proactively check for walls blocking the path ahead and compute A* detour!
+      if (!u._wallPath || u._wallPath.length === 0) {
+        const directAngle = Math.atan2(dy, dx);
+        const probeDist = Math.min(dist, 2.4);
+        const probeX = u.x + Math.cos(directAngle) * probeDist;
+        const probeY = u.y + Math.sin(directAngle) * probeDist;
+        const wallAhead = !hasClearWallLOS(sim, world, u.x, u.y, probeX, probeY, WALL_UNIT_RADIUS);
+
+        if (wallAhead && (u._wallPathCooldown || 0) <= sim.elapsed && (sim._astarBudget || 0) > 0) {
+          sim._astarBudget--;
+          const pathRes = findWallDetourPath(sim, world, u, destX, destY);
+          u._wallPathRev = sim._wallRevision;
+          u._wallPathDestX = destX;
+          u._wallPathDestY = destY;
+
+          if (pathRes.reached && pathRes.waypoints.length > 0) {
+            u._wallPath = pathRes.waypoints;
+            u._wallPathSealed = false;
+            u._wallPathCooldown = sim.elapsed + 0.15;
+          } else {
+            u._wallPathSealed = !pathRes.reached;
+            u._wallPathCooldown = sim.elapsed + 0.55;
+            if (!pathRes.reached && !isWorkerType(u.type) && pathRes.closestEnemyWall) {
+              if (pathRes.waypoints.length > 0) {
+                u._wallPath = pathRes.waypoints;
+              } else {
+                u._blockedByWall = pathRes.closestEnemyWall;
+                return false;
+              }
+            } else if (pathRes.waypoints.length > 0) {
+              u._wallPath = pathRes.waypoints;
+            } else if (u._wallPathSealed && isWorkerType(u.type) && u.state === 'moving') {
+              u._wallPath = null;
+              return true;
+            }
+          }
+        }
+      }
+
+      if (u._wallPath && u._wallPath.length > 0) {
+        targetX = u._wallPath[0].x;
+        targetY = u._wallPath[0].y;
+      } else if (u._wallPathSealed && u.state === 'moving' && isWorkerType(u.type)) {
+        return true;
+      }
+    } else {
+      u._wallPath = null;
+      u._wallPathSealed = false;
+    }
+
+    const tdx = targetX - u.x;
+    const tdy = targetY - u.y;
+    const tDist = Math.hypot(tdx, tdy);
+    if (tDist < 0.001) return Math.hypot(destX - u.x, destY - u.y) <= 0.25;
 
     const baseSpeed = getUnitSpeed(sim, u);
     const soc = getPlayerSocietyId(sim, u.ownerSlot);
-    const baseAngle = Math.atan2(dy, dx);
+    const baseAngle = Math.atan2(tdy, tdx);
     // Look ~1 tile ahead along heading to detect climbing from lower to higher altitude
-    const lookX = u.x + Math.cos(baseAngle) * Math.min(1.1, dist);
-    const lookY = u.y + Math.sin(baseAngle) * Math.min(1.1, dist);
+    const lookX = u.x + Math.cos(baseAngle) * Math.min(1.1, tDist);
+    const lookY = u.y + Math.sin(baseAngle) * Math.min(1.1, tDist);
     const mult = getSpeedMultiplier(world, u.x, u.y, lookX, lookY, soc) || 0.55;
-    const step = Math.min(dist, baseSpeed * mult * dt);
+    const step = Math.min(tDist, baseSpeed * mult * dt);
 
-    const curWall = findBlockingWallAt(sim, u.x, u.y);
+    const curWall = hasWalls ? findBlockingWallAt(sim, u.x, u.y) : null;
     let hitEnemyWall = null;
     let movedAny = false;
-    const steerOffsets = [0, 0.45, -0.45, 0.95, -0.95, 1.45, -1.45];
+    const steerOffsets = [0, 0.35, -0.35, 0.78, -0.78, 1.25, -1.25];
     for (const offset of steerOffsets) {
       const a = baseAngle + offset;
       const nx = Math.max(0.5, Math.min(world.width - 0.5, u.x + Math.cos(a) * step));
       const ny = Math.max(0.5, Math.min(world.height - 0.5, u.y + Math.sin(a) * step));
       if (isImpassable(world, nx, ny)) continue;
-      const wallHit = findBlockingWallAt(sim, nx, ny);
+      const wallHit = hasWalls ? findBlockingWallAt(sim, nx, ny) : null;
       if (wallHit) {
-        // If unit is already overlapping a freshly built wall, allow stepping outward to escape cleanly
         const escaping =
           curWall &&
           wallHit.id === curWall.id &&
@@ -2351,8 +2754,13 @@ window.AOE_GAME_SIM = (function () {
       break;
     }
 
+    if (!movedAny && hasWalls) {
+      u._wallPath = null;
+      u._wallPathCooldown = 0;
+    }
+
     u._blockedByWall = !movedAny ? hitEnemyWall : null;
-    return Math.hypot(destX - u.x, destY - u.y) <= 0.2;
+    return Math.hypot(destX - u.x, destY - u.y) <= 0.22;
   }
 
   /**

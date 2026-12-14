@@ -2418,9 +2418,34 @@ window.AOE_I18N = (function () {
   function getReleaseNotesHtml(escapeHtml) {
     const RELEASES = [
       {
-        version: 'v3.5.0',
+        version: 'v3.5.1',
         date: '2026-12-13',
         latest: true,
+        tag: { en: 'Wall Pathfinding Fix', zh: '城墙自动绕路优化', es: 'Rutas alrededor de Muros' },
+        title: {
+          en: 'Automatic A* Pathfinding Around Walls — Villagers & Troops Never Get Stuck',
+          zh: '修复村民与军队卡墙问题：新增 8 向 A* 自动绕墙寻路与路径平滑',
+          es: 'Búsqueda de Rutas A* Automática Alrededor de Muros para Aldeanos y Tropas',
+        },
+        items: {
+          en: [
+            '<strong>Smart 8-Directional A* Wall Pathfinding</strong>: Villagers, Miners, and all Military Troops now proactively detect walls ahead and automatically route around wall lines, corners, L/U fortifications, and through 1-tile gate gaps using zero-GC grid A* with strict no-corner-cutting and line-of-sight smoothing.',
+            '<strong>Clean Perimeter &amp; Breach Handling</strong>: Cached waypoints auto-invalidate whenever walls are built or destroyed, workers never vibrate against sealed friendly walls, and enemy armies automatically breach completely closed enemy wall rings.',
+          ],
+          zh: [
+            '<strong>智能 8 向 A* 自动绕墙寻路</strong>：村民、矿工与全体军事部队行进遇到城墙时会自动规划绕行路线，顺畅绕过长墙、拐角、L/U 型防线及 1 格城门通道，杜绝贴墙卡死或来回抖动。',
+            '<strong>动态城墙刷新与破墙机制</strong>：城墙新建或被摧毁时自动刷新缓存路径；遇封闭己方围墙时在墙外平稳停步，遇封闭敌方围墙时自动集火攻破。',
+          ],
+          es: [
+            '<strong>Rutas A* Automáticas Alrededor de Muros</strong>: Aldeanos, Mineros y todas las Tropas detectan muros al frente y rodean murallas, esquinas y puertas de 1 casilla con suavizado de línea de visión sin atascarse.',
+            '<strong>Actualización Dinámica</strong>: Las rutas se recalibran al construir o destruir muros; las tropas atacan automáticamente recintos enemigos sellados.',
+          ],
+        },
+      },
+      {
+        version: 'v3.5.0',
+        date: '2026-12-13',
+        latest: false,
         tag: { en: 'Stone Walls · Continuous Build', zh: '石砌城墙 · 连续建墙', es: 'Muros de Piedra · Modo Continuo' },
         title: {
           en: '1-Tile Stone Walls (1s Auto-Build, No Villager, 100 HP) & Persistent Continuous Wall-Building Mode',
